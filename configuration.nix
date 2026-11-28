@@ -354,6 +354,7 @@ in
 
     # video
     vlc
+    mpv # --vo=kitty or --vo=tct for terminal playback
     ffmpeg-full
     kdePackages.kdenlive
     simplescreenrecorder
