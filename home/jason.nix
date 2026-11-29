@@ -25,15 +25,21 @@ let
     set -euo pipefail
     export PATH="${config.home.path}/bin:${pkgs.dconf}/bin:${pkgs.glib}/bin:$PATH"
     "${personal.dst}/bin/setup-dconf"
-    # The personal script still selects Numix, which we no longer install.
-    # Keep Cinnamon and GNOME consistent with the theme managed below.
+    # Apply the managed theme and keyboard options after the personal script.
     dconf load / <<EOF
     [org/cinnamon/desktop/interface]
+    gtk-im-module='ibus'
     gtk-theme='${config.gtk.theme.name}'
     icon-theme='${config.gtk.iconTheme.name}'
     [org/gnome/desktop/interface]
     gtk-theme='${config.gtk.theme.name}'
     icon-theme='${config.gtk.iconTheme.name}'
+    [org/cinnamon/desktop/input-sources]
+    xkb-options=['caps:escape', 'compose:ralt']
+    [org/gnome/desktop/input-sources]
+    xkb-options=['caps:escape', 'compose:ralt']
+    [desktop/ibus/general]
+    use-system-keyboard-layout=true
     EOF
   '';
 

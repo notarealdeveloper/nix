@@ -1,6 +1,6 @@
 # Shared desktop and shell essentials. The full configuration imports this module.
 # Hardware and hostname are selected by flake.nix, never by this file.
-{ pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   # Cinnamon itself is installed by services.xserver.desktopManager.cinnamon.
@@ -84,6 +84,20 @@
     LC_TIME = "en_US.UTF-8";
   };
 
+  i18n.inputMethod = {
+    enable = true;
+    type = "ibus";
+  };
+
+  # Cinnamon starts IBus with its own panel. Skip the second launcher there.
+  environment.etc."xdg/autostart/ibus-daemon.desktop".text = ''
+    [Desktop Entry]
+    Name=IBus
+    Type=Application
+    Exec=${config.i18n.inputMethod.package}/bin/ibus-daemon --daemonize --xim${lib.optionalString (config.i18n.inputMethod.ibus.panel != null) " --panel=${config.i18n.inputMethod.ibus.panel}"}
+    NotShowIn=GNOME;KDE;X-Cinnamon;
+  '';
+
   services.libinput = {
     enable = true;
     touchpad = {
@@ -98,7 +112,7 @@
   services.xserver = {
     enable = true;
     xkb = {
-      options = "caps:escape";
+      options = "caps:escape,compose:ralt";
       layout  = "us,ara,il,in,in,ru,gr";
       variant = ",mac-phonetic,phonetic,hin-kagapa,tel-kagapa,phonetic,";
     };

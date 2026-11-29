@@ -84,15 +84,12 @@ in
 
   imports = [ ./configuration-stage-one.nix ];
 
-  i18n.inputMethod = {
-    enable = true;
-    type = "ibus";
-    ibus.engines = with pkgs.ibus-engines; [
-      libpinyin
-      anthy
-      hangul
-    ];
-  };
+  i18n.inputMethod.ibus.engines = with pkgs.ibus-engines; [
+    libpinyin
+    anthy
+    hangul
+    pinyin
+  ];
 
   # cups
   services.printing.enable = true;
@@ -339,14 +336,6 @@ in
     vscode
     zed-editor-fhs
     zod
-
-    # ibus
-    ibus
-    ibus-engines.anthy
-    ibus-engines.libpinyin
-    ibus-engines.hangul
-    ibus-engines.pinyin
-    #ibus-engines.mozc
 
     # themes
     mint-themes
