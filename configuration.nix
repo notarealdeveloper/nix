@@ -440,6 +440,8 @@ in
     # remote lord access
     tailscale
 
+    # wnix
+    cdrtools
   ];
 
   fonts = {
