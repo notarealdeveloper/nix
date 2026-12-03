@@ -97,6 +97,11 @@ in
   # intune for work
   # services.intune.enable = true;
 
+  programs.java = {
+    enable = true;
+    package = pkgs.jdk17;
+  };
+
   # system
   environment.systemPackages =
 
