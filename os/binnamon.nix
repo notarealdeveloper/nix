@@ -16,11 +16,7 @@ let
     patches = old.patches ++ [ ./binnamon/nemo.patch ];
   });
   cinnamon = pkgs.cinnamon.override { inherit muffin nemo; };
-  background = {
-    picture-uri = "file://${./binnamon-wallpaper.png}";
-    picture-options = "zoom";
-    primary-color = "#3d3d38384646";
-  };
+  desktop = import ../desktops/cinnamon.nix { inherit pkgs; };
   recorderPlugins = with pkgs.gst_all_1; [
     gst-plugins-base
     gst-plugins-good
@@ -115,11 +111,11 @@ in
 
   environment.systemPackages = [ pkgs.mint-themes pkgs.numix-icon-theme-circle ];
   programs.dconf.profiles.user.databases = [
-    { settings."org/cinnamon/desktop/background" = background; }
+    { settings = desktop.dconf; }
   ];
   programs.dconf.profiles.binnamon.databases = [
     {
-      settings = {
+      settings = desktop.dconf // {
         "org/cinnamon" = {
           panels-enabled = [ "1:0:bottom" ];
           panels-height = [ "1:40" ];
@@ -143,7 +139,6 @@ in
           ];
           next-applet-id = lib.gvariant.mkInt32 17;
         };
-        "org/cinnamon/desktop/background" = background;
         "org/cinnamon/desktop/interface" = {
           cursor-theme = "Bibata-Modern-Classic";
           font-name = "Noto Sans 10";

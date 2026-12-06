@@ -64,6 +64,7 @@
       # The current nixpkgs sd-switch path depends on a broken mes fetch.
       { systemd.user.startServices = "suggest"; }
     ];
+    hyprland = import ./desktops/hyprland.nix;
 
     pkgs = import nixpkgs {
       inherit system;
@@ -108,7 +109,11 @@
                 users.jason.imports = jasonHomeModules;
               };
             })
+            ./desktops/common.nix
+          ] ++ nixpkgs.lib.optionals stageOne [
+            { environment.systemPackages = [ pkgs.ghostty pkgs.obsidian ]; }
           ] ++ nixpkgs.lib.optionals (!stageOne) [
+            hyprland.system
             (import ./os/binnamon.nix { src = binnamon; })
             (import ./os/qde.nix { inherit plasmaPkgs; })
             (import ./os/kde-x11.nix { inherit plasmaPkgs; })
@@ -143,13 +148,13 @@
 
       turing = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
-        modules = jasonHomeModules;
+        modules = jasonHomeModules ++ [ hyprland.home ];
         extraSpecialArgs = { inherit pkgs; desktop = true; private = true; };
       };
 
       kleene = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
-        modules = jasonHomeModules;
+        modules = jasonHomeModules ++ [ hyprland.home ];
         extraSpecialArgs = { inherit pkgs; desktop = true; private = true; };
       };
 

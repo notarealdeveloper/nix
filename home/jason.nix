@@ -20,6 +20,7 @@ let
   inherit (src) secret legacy;
 
   link = config.lib.file.mkOutOfStoreSymlink;
+  cinnamon = import ../desktops/cinnamon.nix { inherit pkgs; };
 
   setupDconf = pkgs.writeShellScript "setup-dconf" ''
     set -euo pipefail
@@ -40,30 +41,8 @@ let
     xkb-options=['caps:escape', 'compose:ralt']
     [desktop/ibus/general]
     use-system-keyboard-layout=true
+    ${lib.generators.toDconfINI cinnamon.dconf}
     EOF
-  '';
-
-  # Cinnamon creates these files during its first login, after NixOS activation.
-  setupCinnamon = pkgs.writeShellScript "setup-cinnamon" ''
-    export PATH="${pkgs.python3}/bin:${pkgs.coreutils}/bin:$PATH"
-    for attempt in $(seq 1 30); do
-      ready=true
-      for file in \
-        menu@cinnamon.org/0.json \
-        calendar@cinnamon.org/13.json \
-        panel-launchers@cinnamon.org/15.json \
-        power@cinnamon.org/power@cinnamon.org.json; do
-        if [ ! -f "$HOME/.config/cinnamon/spices/$file" ]; then
-          ready=false
-        fi
-      done
-      if [ "$ready" = true ]; then
-        exec "${personal.dst}/bin/setup-cinnamon"
-      fi
-      if [ "''${1:-}" != --wait ]; then break; fi
-      sleep 1
-    done
-    echo "Cinnamon settings deferred until its applet files exist (next login or rebuild)."
   '';
 
   notoSansFallbacks = [
@@ -143,7 +122,6 @@ in {
     gitCredentialHelper.enable = true;
   };
 
-
   # Base packages
   home.packages = with pkgs; [
     git
@@ -217,7 +195,7 @@ in {
     '');
 
     setupCinnamon = lib.mkIf desktop (lib.hm.dag.entryAfter ["setupDconf"] ''
-      ${setupCinnamon}
+      ${cinnamon.setupApplets}
     '');
 
     setupGimp = lib.mkIf desktop (lib.hm.dag.entryAfter ["clonePublic"] ''
@@ -366,21 +344,19 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
     '';
   };
 
-  # Desktop configuration
-  xdg.configFile = lib.mkIf desktop {
+  xdg.configFile = {
+    # Leave Ranger's config directories writable for its Python packages.
+    ranger = {
+      source = ./ranger;
+      recursive = true;
+    };
+  } // lib.optionalAttrs desktop {
     "mpv/input.conf".text = ''
       WHEEL_UP add volume 5
       WHEEL_DOWN add volume -5
     '';
 
-    "autostart/setup-cinnamon.desktop".text = ''
-      [Desktop Entry]
-      Type=Application
-      Name=Personal Cinnamon settings
-      Exec=${setupCinnamon} --wait
-      X-GNOME-Autostart-enabled=true
-      NoDisplay=true
-    '';
+    "x-cinnamon-mimeapps.list".text = cinnamon.mimeApps;
 
     # ~/.config/autostart/conky.desktop
     "autostart/conky.desktop" = {

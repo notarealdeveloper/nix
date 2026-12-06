@@ -11,6 +11,11 @@ let
       test -f "$entry"
       ln -s "$entry" "$out/xsessions/"
     done
+    ${lib.optionalString config.programs.hyprland.enable ''
+      entry="${desktops}/share/wayland-sessions/hyprland.desktop"
+      test -f "$entry"
+      ln -s "$entry" "$out/wayland-sessions/"
+    ''}
   '';
 in
 lib.mkIf config.services.xserver.displayManager.lightdm.enable {

@@ -32,6 +32,8 @@ let
     systemsettings
   ];
 
+  desktopDefaults = import ../../desktops/kde.nix { inherit lib pkgs plasmaPkgs workspace; };
+
   sessionDefaults = pkgs.runCommand "plasma-x11-defaults" { } ''
     mkdir -p "$out/xdg-desktop-portal" "$out/share/dbus-1/services"
     cat > "$out/xdg-desktop-portal/kde-portals.conf" <<'EOF'
@@ -51,9 +53,9 @@ let
 
   session = pkgs.writeShellScript "${id}-x11-session" ''
     export PATH="${lib.makeBinPath runtime}:$PATH"
-    export XDG_DATA_DIRS="${sessionDefaults}/share:${lib.makeSearchPath "share" runtime}:''${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+    export XDG_DATA_DIRS="${sessionDefaults}/share:${desktopDefaults}/share:${lib.makeSearchPath "share" runtime}:''${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
     export XDG_CONFIG_HOME="''${XDG_CONFIG_HOME:-$HOME/.config}/${id}-x11"
-    export XDG_CONFIG_DIRS="${sessionDefaults}:${lib.makeSearchPath "etc/xdg" runtime}:''${XDG_CONFIG_DIRS:-/etc/xdg}"
+    export XDG_CONFIG_DIRS="${sessionDefaults}:${desktopDefaults}:${lib.makeSearchPath "etc/xdg" runtime}:''${XDG_CONFIG_DIRS:-/etc/xdg}"
     export XDG_CURRENT_DESKTOP=KDE
     export XDG_SESSION_DESKTOP=${id}
     export XDG_SESSION_TYPE=x11
