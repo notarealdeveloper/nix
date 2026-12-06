@@ -9,8 +9,9 @@ ACTION ?= switch
 
 default: system home
 
+# Fetch the private desktop source with the caller's Git credentials.
 $(LAPTOPS) $(addsuffix -stage-one,$(LAPTOPS)):
-	sudo nixos-rebuild --option extra-experimental-features 'nix-command flakes' --print-build-logs $(ACTION) --flake '$(FLAKE)#$@'
+	nixos-rebuild --sudo --option extra-experimental-features 'nix-command flakes' --print-build-logs $(ACTION) --flake '$(FLAKE)#$@'
 
 # Both spellings select exactly the same small system and home configuration.
 $(addsuffix -simple,$(LAPTOPS)): %-simple: %-stage-one

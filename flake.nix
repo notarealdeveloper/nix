@@ -9,8 +9,16 @@
 
     nixpkgs.url  = "github:NixOS/nixpkgs/nixos-unstable";
 
+    # Plasma 6.8.4 is ahead of the main NixOS pin.
+    nixpkgs-qde.url = "github:NixOS/nixpkgs/0239e8531fa85b5e6c75eb4bac462c20a9aae230";
+
     binnamon = {
       url = "github:the-third-mountain/binnamon";
+      flake = false;
+    };
+
+    qde = {
+      url = "git+https://github.com/the-third-mountain/qde.git?ref=master";
       flake = false;
     };
 
@@ -41,7 +49,7 @@
 
   };
 
-  outputs = { self, nixpkgs, binnamon, llm-agents, home-manager, nixos-wsl, nix-on-droid, aws-cvpn-client, ... }:
+  outputs = { self, nixpkgs, nixpkgs-qde, binnamon, qde, llm-agents, home-manager, nixos-wsl, nix-on-droid, aws-cvpn-client, ... }:
 
   let
 
@@ -62,11 +70,15 @@
       { systemd.user.startServices = "suggest"; }
     ];
 
-    pkgs = import nixpkgs {
+    makePkgs = extraOverlays: import nixpkgs {
       inherit system;
-      overlays = [ overlay llm-agents.overlays.shared-nixpkgs ];
+      overlays = [ overlay llm-agents.overlays.shared-nixpkgs ] ++ extraOverlays;
       config.allowUnfree = true;
     };
+    pkgs = makePkgs [ ];
+    desktopPkgs = makePkgs [
+      (_: _: { inherit (nixpkgs-qde.legacyPackages.${system}) kdePackages; })
+    ];
 
     # Generated hardware modules can be replaced verbatim after a reinstall.
     # Add a laptop here to give it both a full and a stage-one configuration.
@@ -78,7 +90,8 @@
     laptopConfigurations = nixpkgs.lib.concatMapAttrs (hostName: hardware:
       let
         laptop = stageOne: nixpkgs.lib.nixosSystem {
-          inherit system pkgs;
+          inherit system;
+          pkgs = if stageOne then pkgs else desktopPkgs;
           modules = [
             hardware
             ./os/linux-nixos.nix
@@ -106,6 +119,8 @@
             })
           ] ++ nixpkgs.lib.optionals (!stageOne) [
             (import ./os/binnamon.nix { src = binnamon; })
+            (import ./os/qde.nix { src = qde; })
+            { services.desktopManager.qde.enable = true; }
           ];
         };
       in {

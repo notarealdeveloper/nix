@@ -24,11 +24,11 @@
     "binnamon": {
       "flake": false,
       "locked": {
-        "lastModified": 1796537420,
-        "narHash": "sha256-EVKgKgdStRcl22o6IGC9d0yhwv972To/rBm5x4EWF8I=",
+        "lastModified": 1796552207,
+        "narHash": "sha256-4nDBs0+Ci7s3JT/ziQyzuIbmMSXESgyVbJXcZ07nX/0=",
         "owner": "the-third-mountain",
         "repo": "binnamon",
-        "rev": "22df3d87b2b5efcb2aa758d01d6e51d4cb4f539f",
+        "rev": "06947cbded9ef2fcd12d378f7430a26ebb947013",
         "type": "github"
       },
       "original": {
@@ -303,6 +303,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-qde": {
+      "locked": {
+        "lastModified": 1796122893,
+        "narHash": "sha256-yWdn0ZJynCd2MH6Phnh4CBRNBgvkEQt07eGAvPh0yQ8=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
+        "type": "github"
+      }
+    },
     "nmd": {
       "flake": false,
       "locked": {
@@ -357,6 +373,23 @@
         "type": "gitlab"
       }
     },
+    "qde": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796552301,
+        "narHash": "sha256-8EEuTieKKn9EMR//yVYIrBG6UFn9xgKPKP2XHcgyUq4=",
+        "ref": "master",
+        "rev": "58b702eb07a205340671e3349f6cabf42504cf51",
+        "revCount": 20496,
+        "type": "git",
+        "url": "https://github.com/the-third-mountain/qde.git"
+      },
+      "original": {
+        "ref": "master",
+        "type": "git",
+        "url": "https://github.com/the-third-mountain/qde.git"
+      }
+    },
     "root": {
       "inputs": {
         "aws-cvpn-client": "aws-cvpn-client",
@@ -365,7 +398,9 @@
         "llm-agents": "llm-agents",
         "nix-on-droid": "nix-on-droid",
         "nixos-wsl": "nixos-wsl",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "nixpkgs-qde": "nixpkgs-qde",
+        "qde": "qde"
       }
     },
     "scss-reset": {

@@ -43,10 +43,11 @@ let
     echo 'X-LightDM-DesktopName=X-Cinnamon' >> "$out/share/xsessions/binnamon.desktop"
     makeWrapper ${cinnamon-session}/bin/cinnamon-session "$out/bin/binnamon-session" \
       --add-flags --session=binnamon \
-      --set-default BINNAMON_SESSION 0 \
+      --set-default BINNAMON_SESSION 1 \
       --set CINNAMON_JS "$out/share/binnamon/js" \
       --set DCONF_PROFILE binnamon \
       --set XDG_CURRENT_DESKTOP X-Cinnamon \
+      --set XDG_SESSION_DESKTOP cinnamon \
       --prefix PATH : "$out/bin:${cinnamon}/bin:${pkgs.xprop}/bin" \
       --prefix XDG_DATA_DIRS : "$out/share:${cinnamon}/share"
   '';
@@ -66,7 +67,8 @@ in
   };
 
   # LightDM reads its directory list at startup. Keep those paths stable across
-  # rebuilds so the daemon and greeter see the same session entries.
+  # rebuilds so the daemon and greeter see the same session entries. A daemon
+  # started before this configuration needs one restart to use the stable path.
   environment.etc."lightdm/desktops" = lib.mkIf lightdmEnabled {
     source = "${config.services.displayManager.sessionData.desktops}/share";
   };
