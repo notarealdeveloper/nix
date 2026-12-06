@@ -436,11 +436,12 @@ in
     guile     # Scheme. (1975). Guy Steele and Gerald Sussman, the "Lambda the Ultimate" papers.
     rustc     # Rust. (2006 to 2015). Graydon Hoare created Rust in 2006, Mozilla sponsored it in 2009. Released 2012. Stable 2015.
     ghc       # Haskell
-    idris     # Dependent types
+    #idris    # Dependent types (now dead)
     idris2    # Dependenter types
+    lean4     # The Highest
+
     nodejs    # Mistakes were made
-    exiftool
-    #lean4    # The Highest
+    exiftool  # Why is this here?
 
     # remote lord access
     tailscale
