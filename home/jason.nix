@@ -384,6 +384,7 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
         Type=Application
         Name=Conky
         Exec=${personal.dst}/bin/conky-smart-start
+        AutostartCondition=GNOME3 unless-session binnamon
         X-GNOME-Autostart-enabled=true
         NoDisplay=false
         Comment=Start Conky at login

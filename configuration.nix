@@ -82,6 +82,7 @@ in
 
 {
 
+  # flake.nix also imports os/binnamon.nix for full native laptop builds.
   imports = [ ./configuration-stage-one.nix ];
 
   i18n.inputMethod.ibus.engines = with pkgs.ibus-engines; [
@@ -521,6 +522,7 @@ in
     Type=Application
     Name=Conky
     Exec=conky-smart-start
+    AutostartCondition=GNOME3 unless-session binnamon
     X-GNOME-Autostart-enabled=true
     NoDisplay=false
     Comment=Start Conky at login
