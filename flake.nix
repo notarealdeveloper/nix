@@ -9,6 +9,11 @@
 
     nixpkgs.url  = "github:NixOS/nixpkgs/nixos-unstable";
 
+    binnamon = {
+      url = "github:the-third-mountain/binnamon";
+      flake = false;
+    };
+
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -36,7 +41,7 @@
 
   };
 
-  outputs = { self, nixpkgs, llm-agents, home-manager, nixos-wsl, nix-on-droid, aws-cvpn-client, ... }:
+  outputs = { self, nixpkgs, binnamon, llm-agents, home-manager, nixos-wsl, nix-on-droid, aws-cvpn-client, ... }:
 
   let
 
@@ -99,6 +104,8 @@
                 users.jason.imports = jasonHomeModules;
               };
             })
+          ] ++ nixpkgs.lib.optionals (!stageOne) [
+            (import ./os/binnamon.nix { src = binnamon; })
           ];
         };
       in {

@@ -21,6 +21,22 @@
         "type": "github"
       }
     },
+    "binnamon": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796536962,
+        "narHash": "sha256-JG7CtiTSK1pGKQwFfmsCB0CtNjgGf/moBNEu3VHI2OU=",
+        "owner": "the-third-mountain",
+        "repo": "binnamon",
+        "rev": "a21e210bc9fc6fc702415efb460d79ce24c9c717",
+        "type": "github"
+      },
+      "original": {
+        "owner": "the-third-mountain",
+        "repo": "binnamon",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -344,6 +360,7 @@
     "root": {
       "inputs": {
         "aws-cvpn-client": "aws-cvpn-client",
+        "binnamon": "binnamon",
         "home-manager": "home-manager",
         "llm-agents": "llm-agents",
         "nix-on-droid": "nix-on-droid",
