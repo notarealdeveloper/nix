@@ -16,7 +16,7 @@ let
   email = "notarealdeveloper@gmail.com";
 
   src = import ./src.nix { inherit config; };
-  inherit (src) nix exec personal lord;
+  inherit (src) nix exec personal lord root;
   inherit (src) secret legacy;
 
   link = config.lib.file.mkOutOfStoreSymlink;
@@ -186,6 +186,10 @@ in {
       if [ ! -d "${personal.dst}" ]; then
         git clone "${personal.src}" "${personal.dst}"
       fi
+
+      if [ ! -d "${root.dst}" ] && [ ! -L "${root.dst}" ]; then
+        git clone "${root.src}" "${root.dst}"
+      fi
     '';
 
     # git clone private repos (conditional)
@@ -354,6 +358,10 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
     '' + lib.optionalString private ''
       if [ -f "${secret.dst}/etc/bashrc" ]; then
         source "${secret.dst}/etc/bashrc"
+      fi
+    '' + ''
+      if [ -f "${root.dst}/etc/bashrc" ]; then
+        source "${root.dst}/etc/bashrc"
       fi
     '';
   };

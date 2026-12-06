@@ -43,6 +43,7 @@ let
     # would choose the name exec to refer to their
     # shared code
     exec = "https://github.com/thedynamiclinker/exec";
+    root = "https://github.com/thedynamiclinker/the-root-enterprise";
 
     # personal stuff: the "rw r- r-" parts of life
     #
