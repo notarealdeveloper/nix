@@ -24,11 +24,11 @@
     "binnamon": {
       "flake": false,
       "locked": {
-        "lastModified": 1796536962,
-        "narHash": "sha256-JG7CtiTSK1pGKQwFfmsCB0CtNjgGf/moBNEu3VHI2OU=",
+        "lastModified": 1796537420,
+        "narHash": "sha256-EVKgKgdStRcl22o6IGC9d0yhwv972To/rBm5x4EWF8I=",
         "owner": "the-third-mountain",
         "repo": "binnamon",
-        "rev": "a21e210bc9fc6fc702415efb460d79ce24c9c717",
+        "rev": "22df3d87b2b5efcb2aa758d01d6e51d4cb4f539f",
         "type": "github"
       },
       "original": {
