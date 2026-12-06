@@ -303,19 +303,19 @@
         "type": "github"
       }
     },
-    "nixpkgs-qde": {
+    "nixpkgs-kde-x11": {
       "locked": {
-        "lastModified": 1796122893,
-        "narHash": "sha256-yWdn0ZJynCd2MH6Phnh4CBRNBgvkEQt07eGAvPh0yQ8=",
+        "lastModified": 1796369363,
+        "narHash": "sha256-ZFSdGT2a6iMRkmZY7tVc6Tuxuh2+udijk/COzwU+9Uo=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
+        "rev": "64ac961a07ffd23b52f06ae9f6e6fc84dad7906e",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
+        "rev": "64ac961a07ffd23b52f06ae9f6e6fc84dad7906e",
         "type": "github"
       }
     },
@@ -373,23 +373,6 @@
         "type": "gitlab"
       }
     },
-    "qde": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796552301,
-        "narHash": "sha256-8EEuTieKKn9EMR//yVYIrBG6UFn9xgKPKP2XHcgyUq4=",
-        "ref": "master",
-        "rev": "58b702eb07a205340671e3349f6cabf42504cf51",
-        "revCount": 20496,
-        "type": "git",
-        "url": "https://github.com/the-third-mountain/qde.git"
-      },
-      "original": {
-        "ref": "master",
-        "type": "git",
-        "url": "https://github.com/the-third-mountain/qde.git"
-      }
-    },
     "root": {
       "inputs": {
         "aws-cvpn-client": "aws-cvpn-client",
@@ -399,8 +382,7 @@
         "nix-on-droid": "nix-on-droid",
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs",
-        "nixpkgs-qde": "nixpkgs-qde",
-        "qde": "qde"
+        "nixpkgs-kde-x11": "nixpkgs-kde-x11"
       }
     },
     "scss-reset": {

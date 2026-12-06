@@ -9,16 +9,11 @@
 
     nixpkgs.url  = "github:NixOS/nixpkgs/nixos-unstable";
 
-    # Plasma 6.8.4 is ahead of the main NixOS pin.
-    nixpkgs-qde.url = "github:NixOS/nixpkgs/0239e8531fa85b5e6c75eb4bac462c20a9aae230";
+    # Keep the X11 Plasma runtime and its Qt/KDE dependencies on the same pin.
+    nixpkgs-kde-x11.url = "github:NixOS/nixpkgs/64ac961a07ffd23b52f06ae9f6e6fc84dad7906e";
 
     binnamon = {
       url = "github:the-third-mountain/binnamon";
-      flake = false;
-    };
-
-    qde = {
-      url = "git+https://github.com/the-third-mountain/qde.git?ref=master";
       flake = false;
     };
 
@@ -49,7 +44,7 @@
 
   };
 
-  outputs = { self, nixpkgs, nixpkgs-qde, binnamon, qde, llm-agents, home-manager, nixos-wsl, nix-on-droid, aws-cvpn-client, ... }:
+  outputs = { self, nixpkgs, nixpkgs-kde-x11, binnamon, llm-agents, home-manager, nixos-wsl, nix-on-droid, aws-cvpn-client, ... }:
 
   let
 
@@ -70,15 +65,12 @@
       { systemd.user.startServices = "suggest"; }
     ];
 
-    makePkgs = extraOverlays: import nixpkgs {
+    pkgs = import nixpkgs {
       inherit system;
-      overlays = [ overlay llm-agents.overlays.shared-nixpkgs ] ++ extraOverlays;
+      overlays = [ overlay llm-agents.overlays.shared-nixpkgs ];
       config.allowUnfree = true;
     };
-    pkgs = makePkgs [ ];
-    desktopPkgs = makePkgs [
-      (_: _: { inherit (nixpkgs-qde.legacyPackages.${system}) kdePackages; })
-    ];
+    plasmaPkgs = nixpkgs-kde-x11.legacyPackages.${system};
 
     # Generated hardware modules can be replaced verbatim after a reinstall.
     # Add a laptop here to give it both a full and a stage-one configuration.
@@ -90,8 +82,7 @@
     laptopConfigurations = nixpkgs.lib.concatMapAttrs (hostName: hardware:
       let
         laptop = stageOne: nixpkgs.lib.nixosSystem {
-          inherit system;
-          pkgs = if stageOne then pkgs else desktopPkgs;
+          inherit system pkgs;
           modules = [
             hardware
             ./os/linux-nixos.nix
@@ -119,7 +110,9 @@
             })
           ] ++ nixpkgs.lib.optionals (!stageOne) [
             (import ./os/binnamon.nix { src = binnamon; })
-            (import ./os/qde.nix { src = qde; })
+            (import ./os/qde.nix { inherit plasmaPkgs; })
+            (import ./os/kde-x11.nix { inherit plasmaPkgs; })
+            ./os/lightdm-workspaces.nix
             { services.desktopManager.qde.enable = true; }
           ];
         };

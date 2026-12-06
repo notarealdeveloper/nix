@@ -1,0 +1,350 @@
+diff --git a/qde/README.md b/qde/README.md
+index 17936c9738..a152761c8b 100644
+--- a/qde/README.md
++++ b/qde/README.md
+@@ -3,10 +3,10 @@
+ QDE is based on KDE Plasma Workspace 6.8.4. Its name comes from the
+ biblical Hebrew *qadesh* and *qodesh*, words for holiness.
+ 
+-Choose **QDE** in LightDM to open YHWH as the desktop workspace. KWin gives
++Choose **QDE** in LightDM to open YHWH as the desktop shell. KWin gives
+ native applications a tab in YHWH and places the active application in its
+-workspace pane. Click **Files** to open Dolphin. **Super+Shift+Esc** returns
+-to YHWH. The Plasma desktop uses the YHWH fire-and-cloud wallpaper.
++workspace pane. Click **Files** to open Dolphin. **Super+Shift+F1** returns
++to YHWH. The workspace uses the YHWH fire-and-cloud wallpaper.
+ 
+ **Super+D** opens the Plasma Folder View in a **Desktop** tab, where you can
+ use your desktop icons. Press it again to return to your previous tab.
+@@ -31,13 +31,15 @@ dot stays at the lower left while recording. Press the same shortcut to stop
+ and save a WebM file in your Videos directory. QDE uses KWin and KDE's
+ KPipeWire recorder with system audio enabled.
+ 
+-QDE keeps its Plasma settings under `$XDG_CONFIG_HOME/qde` and its YHWH
++QDE keeps its KWin settings under `$XDG_CONFIG_HOME/qde` and its YHWH
+ window state under `$XDG_STATE_HOME/qde/yhwh`. It uses your existing YHWH
+ configuration. The default checkout is
+ `~/src/root/src/the-third-mountain/YHWH`. Set `QDE_YHWH_CHECKOUT` to a
+ different checkout. For an unbuilt checkout, run `make build` there before
+ starting QDE.
+ 
+-The session runs under the installed Plasma Wayland session. The launcher and
+-KWin script use a temporary directory and the session D-Bus connection to
+-exchange window titles, selected tabs and pane geometry with Electron.
++QDE starts a standalone KWin Wayland compositor on the LightDM login VT.
++KWin starts YHWH as the session application, and closing YHWH ends the session.
++QDE launches native Wayland applications.
++The launcher and KWin script use a temporary directory and the session D-Bus
++connection to exchange window titles, selected tabs and pane geometry with Electron.
+diff --git a/qde/kwin/workspace.js b/qde/kwin/workspace.js
+index 1b7a176479..c9ef47c113 100644
+--- a/qde/kwin/workspace.js
++++ b/qde/kwin/workspace.js
+@@ -334,7 +334,7 @@ workspace.windowActivated.connect(window => {
+     }
+ });
+ 
+-registerShortcut("ShowQDE", "Show YHWH", "Meta+Shift+Esc", showHome);
++registerShortcut("ShowQDEWorkspace", "Show YHWH", "Meta+Shift+F1", showHome);
+ function registerWorkspaceKey(name, label, accelerator, combo) {
+     registerShortcut(name, label, accelerator, action => {
+         action.autoRepeat = false;
+diff --git a/qde/session/bridge.py b/qde/session/bridge.py
+index d1a9c9c963..94503e79e3 100644
+--- a/qde/session/bridge.py
++++ b/qde/session/bridge.py
+@@ -1,16 +1,15 @@
+ #!/usr/bin/env python3
+ # SPDX-License-Identifier: GPL-2.0-or-later
+-"""Run QDE alongside Plasma and relay YHWH's tabs to the KWin compositor."""
++"""Run QDE and relay YHWH's workspace tabs to the KWin compositor."""
+ 
+ import json
+ import os
+ from pathlib import Path
++import shlex
+ import signal
+-import stat
+ import subprocess
+ import sys
+ import tempfile
+-import time
+ 
+ from gi.repository import Gio, GLib, GLibUnix
+ 
+@@ -19,6 +18,7 @@ KWIN = "org.kde.KWin"
+ KWIN_WRAPPER = "org.kde.KWinWrapper"
+ SCRIPTING = "org.kde.kwin.Scripting"
+ SERVICE = "org.thethirdmountain.QDE"
++DISPLAY_ENV = ("WAYLAND_DISPLAY", "WAYLAND_SOCKET", "DISPLAY", "XAUTHORITY")
+ SESSION_XML = f"""
+ <node>
+   <interface name="{SERVICE}">
+@@ -60,20 +60,15 @@ def read_json(path, *, consume=False):
+ class Session:
+     def __init__(self, directory, args):
+         self.directory = directory
++        self.socket_name = f"{directory.name}-wayland"
+         self.args = args
+         self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+         self.loop = GLib.MainLoop()
+         self.compositor = None
+-        self.plasmashell = None
+-        self.wallpaper_pending = False
+-        self.wallpaper_error = None
+-        self.next_wallpaper = 0
+-        self.home = None
+         self.desktop = None
+         self.desktop_serial = 0
+         self.desktop_opened_from = None
+         self.recording = None
+-        self.next_launch = 0
+         self.result = 0
+ 
+     def call(self, service, path, interface, method, parameters=None, timeout=1000):
+@@ -132,8 +127,7 @@ class Session:
+                 # Folder View should resolve the user's usual XDG Desktop folder.
+                 environment["XDG_CONFIG_HOME"] = environment["QDE_USER_CONFIG_HOME"]
+                 environment["QT_QPA_PLATFORM"] = "wayland"
+-                startplasma = Path(environment.get("QDE_PLASMA", "startplasma-wayland"))
+-                windowed = environment.get("QDE_PLASMAWINDOWED", str(startplasma.with_name("plasmawindowed")))
++                windowed = environment.get("QDE_PLASMAWINDOWED", "plasmawindowed")
+                 state = read_json(self.directory / "windows.json") or {}
+                 self.desktop_opened_from = state.get("active")
+                 self.desktop = subprocess.Popen([windowed, "org.kde.plasma.folder"], env=environment)
+@@ -210,118 +204,45 @@ class Session:
+             self.call(owner, "/Scripting", SCRIPTING, "unloadScript", GLib.Variant("(s)", ("qde",)))
+             raise
+ 
+-    def apply_wallpaper(self, owner):
+-        self.next_wallpaper = time.monotonic() + 2
+-        wallpaper = os.environ.get("QDE_WALLPAPER")
+-        if not wallpaper:
+-            self.plasmashell = owner
+-            return
+-        image = Path(wallpaper).resolve(strict=True).as_uri()
+-        script = f"""
+-        const workspaces = desktops();
+-        for (const desktop of workspaces) {{
+-            desktop.wallpaperPlugin = 'org.kde.image';
+-            desktop.currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General'];
+-            desktop.writeConfig('Image', {json.dumps(image)});
+-            desktop.writeConfig('FillMode', 2);
+-        }}
+-        print(String(workspaces.length));
+-        """
+-        self.wallpaper_pending = True
+-        self.bus.call(
+-            owner, "/PlasmaShell", "org.kde.PlasmaShell", "evaluateScript",
+-            GLib.Variant("(s)", (script,)), GLib.VariantType.new("(s)"),
+-            Gio.DBusCallFlags.NO_AUTO_START, 4000, None, self.wallpaper_applied, owner,
+-        )
+-
+-    def wallpaper_applied(self, bus, result, owner):
+-        self.wallpaper_pending = False
+-        try:
+-            count, = bus.call_finish(result).unpack()
+-        except GLib.Error as error:
+-            if str(error) != self.wallpaper_error:
+-                self.wallpaper_error = str(error)
+-                print(f"QDE wallpaper: {error}", file=sys.stderr)
+-            return
+-        if count.strip().isdigit() and int(count) > 0:
+-            self.plasmashell = owner
+-            self.wallpaper_error = None
+-
+     def wayland_environment(self):
+-        properties, = self.call(
+-            "org.freedesktop.systemd1", "/org/freedesktop/systemd1", "org.freedesktop.DBus.Properties", "Get",
+-            GLib.Variant("(ss)", ("org.freedesktop.systemd1.Manager", "Environment")),
+-        )
+-        published = dict(item.split("=", 1) for item in properties if "=" in item)
+-        if published.get("QDE_SESSION") != str(self.directory):
+-            return None
+-        socket = published.get("WAYLAND_DISPLAY")
+-        if not socket:
++        if not (self.directory.parent / self.socket_name).is_socket():
+             return None
+-        try:
+-            if not stat.S_ISSOCK((Path(os.environ["XDG_RUNTIME_DIR"]) / socket).stat().st_mode):
+-                return None
+-        except FileNotFoundError:
+-            return None
+-        environment = os.environ.copy()
+-        environment.update({key: published[key] for key in ("WAYLAND_DISPLAY", "DISPLAY", "XAUTHORITY") if key in published})
+-        environment["XDG_SESSION_TYPE"] = "wayland"
+-        environment["XDG_CURRENT_DESKTOP"] = "KDE"
++        environment = {key: value for key, value in os.environ.items() if key not in DISPLAY_ENV}
++        environment["WAYLAND_DISPLAY"] = self.socket_name
+         return environment
+ 
+-    def launch_home(self):
+-        if self.home is not None and self.home.poll() is None:
+-            return
+-        if time.monotonic() < self.next_launch:
+-            return
+-        environment = self.wayland_environment()
+-        if environment is None:
+-            return
+-        self.next_launch = time.monotonic() + 3
+-        for name in ("home.json", "layout.json", "actions.json", "terminal.json"):
+-            (self.directory / name).unlink(missing_ok=True)
+-        default_checkout = Path.home() / "src/root/src/the-third-mountain/YHWH"
+-        checkout = Path(os.environ.get("QDE_YHWH_CHECKOUT", default_checkout)).expanduser().resolve()
+-        launcher = checkout / "bin/yhwh-default"
+-        if not os.access(launcher, os.X_OK):
+-            self.next_launch = time.monotonic() + 15
+-            raise RuntimeError(f"Cannot find {launcher}. Set QDE_YHWH_CHECKOUT to the built YHWH checkout.")
+-        for key in ("ELECTRON_RUN_AS_NODE", "YHWH_DESKTOP_FLAVOR", "YHWH_INTERFACE", "YHWH_TAB"):
+-            environment.pop(key, None)
+-        environment["QDE_ELECTRON_RUNTIME"] = environment.get("YHWH_ELECTRON", "electron")
+-        environment["YHWH_ELECTRON"] = str(SOURCE / "yhwh-electron")
+-        environment["YHWH_NATIVE_TERMINAL_DIR"] = str(self.directory)
+-        environment["QDE_SCREEN_RECORDER"] = str(SOURCE / "toggle-recording")
+-        self.home = subprocess.Popen(
+-            [launcher, "--desktop-launch", "--ozone-platform=wayland"],
+-            cwd=checkout, env=environment, start_new_session=True,
++    def start_compositor(self):
++        environment = os.environ.copy()
++        # LightDM's greeter display is still present at login. KWin must claim
++        # the login VT directly. Explicit arguments support nested test runs.
++        backend = self.args or ["--drm"]
++        if "--drm" in backend:
++            for key in DISPLAY_ENV:
++                environment.pop(key, None)
++        shell = shlex.join([sys.executable, str(Path(__file__).resolve()), "--shell-process"])
++        return subprocess.Popen(
++            [os.environ.get("QDE_KWIN", "kwin_wayland"), *backend, "--no-kactivities",
++             "--socket", self.socket_name, "--exit-with-session", shell],
++            env=environment,
+         )
+ 
+     def update(self):
+         self.poll_recording()
+-        status = self.plasma.poll()
++        status = self.kwin.poll()
+         if status is not None:
+-            self.result = status
++            self.result = status if status >= 0 else 128 - status
+             self.loop.quit()
+             return GLib.SOURCE_REMOVE
+-        if not self.owner(KWIN_WRAPPER):
+-            return GLib.SOURCE_CONTINUE
+-        try:
++        if self.compositor is None:
+             compositor = self.owner(KWIN)
+-            if compositor and compositor != self.compositor:
+-                self.load_script(compositor)
+-            if self.compositor:
+-                self.launch_home()
+-        except (GLib.Error, OSError, RuntimeError) as error:
+-            print(f"QDE: {error}", file=sys.stderr)
+-        if not self.wallpaper_pending and time.monotonic() >= self.next_wallpaper:
+-            plasmashell = self.owner("org.kde.plasmashell")
+-            if plasmashell and plasmashell != self.plasmashell:
++            if compositor:
+                 try:
+-                    self.apply_wallpaper(plasmashell)
+-                except OSError as error:
+-                    self.plasmashell = plasmashell
+-                    print(f"QDE wallpaper: {error}", file=sys.stderr)
++                    self.load_script(compositor)
++                except (GLib.Error, OSError, RuntimeError) as error:
++                    print(f"QDE: {error}", file=sys.stderr)
++                    self.result = 1
++                    self.loop.quit()
++                    return GLib.SOURCE_REMOVE
+         return GLib.SOURCE_CONTINUE
+ 
+     def stop(self):
+@@ -345,10 +266,10 @@ class Session:
+             Gio.DBusSignalFlags.NONE, self.show_desktop, None,
+         )
+         try:
+-            self.plasma = subprocess.Popen([os.environ.get("QDE_PLASMA", "startplasma-wayland"), *self.args])
++            self.kwin = self.start_compositor()
+             for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+                 GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, sig, self.stop)
+-            GLib.timeout_add(750, self.update)
++            GLib.timeout_add(250, self.update)
+             self.loop.run()
+             return self.result
+         finally:
+@@ -363,31 +284,54 @@ class Session:
+                     self.recording.kill()
+                     self.recording.wait()
+                 self.poll_recording()
+-            if self.home is not None and self.home.poll() is None:
++            if hasattr(self, "kwin") and self.kwin.poll() is None:
++                self.kwin.terminate()
+                 try:
+-                    os.killpg(self.home.pid, signal.SIGTERM)
+-                except ProcessLookupError:
+-                    pass
+-            if hasattr(self, "plasma") and self.plasma.poll() is None:
+-                self.plasma.terminate()
+-                try:
+-                    self.plasma.wait(timeout=30)
++                    self.kwin.wait(timeout=10)
+                 except subprocess.TimeoutExpired:
+-                    self.plasma.kill()
+-                    self.plasma.wait()
++                    self.kwin.kill()
++                    self.kwin.wait()
+             self.bus.unregister_object(registration)
+ 
+ 
++def launch_shell():
++    default_checkout = Path.home() / "src/root/src/the-third-mountain/YHWH"
++    checkout = Path(os.environ.get("QDE_YHWH_CHECKOUT", default_checkout)).expanduser().resolve()
++    launcher = checkout / "bin/yhwh-default"
++    if not os.access(launcher, os.X_OK):
++        raise RuntimeError(f"Cannot find {launcher}. Set QDE_YHWH_CHECKOUT to the built YHWH checkout.")
++    if not os.environ.get("WAYLAND_DISPLAY"):
++        raise RuntimeError("KWin did not provide a Wayland display to YHWH.")
++
++    directory = Path(os.environ["QDE_SESSION"])
++    for key in ("DISPLAY", "XAUTHORITY", "WAYLAND_SOCKET",
++                "ELECTRON_RUN_AS_NODE", "YHWH_DESKTOP_FLAVOR", "YHWH_INTERFACE", "YHWH_TAB"):
++        os.environ.pop(key, None)
++    os.environ["QT_QPA_PLATFORM"] = "wayland"
++    os.environ["QDE_ELECTRON_RUNTIME"] = os.environ.get("YHWH_ELECTRON", "electron")
++    os.environ["YHWH_ELECTRON"] = str(SOURCE / "yhwh-electron")
++    os.environ["YHWH_NATIVE_TERMINAL_DIR"] = str(directory)
++    os.environ["QDE_SCREEN_RECORDER"] = str(SOURCE / "toggle-recording")
++    os.environ["QDE_MINIMAL"] = "1"
++    os.chdir(checkout)
++    os.execv(launcher, [str(launcher), "--desktop-launch", "--ozone-platform=wayland"])
++
++
+ def main():
++    if sys.argv[1:] == ["--shell-process"]:
++        launch_shell()
++
+     home = Path.home()
+     config = Path(os.environ.get("XDG_CONFIG_HOME", home / ".config"))
+-    qde_config = config / "qde"
++    qde_config = config / os.environ.get("QDE_PLASMA_PROFILE", "qde")
+     qde_config.mkdir(mode=0o700, parents=True, exist_ok=True)
+     os.environ.setdefault("YHWH_CONFIG_HOME", str(config / "yhwh"))
+     state = Path(os.environ.get("XDG_STATE_HOME", home / ".local/state"))
+     os.environ.setdefault("YHWH_DATA_DIR", str(state / "qde/yhwh"))
+     os.environ["XDG_CONFIG_HOME"] = str(qde_config)
+     os.environ["QDE_USER_CONFIG_HOME"] = str(config)
++    os.environ["XDG_SESSION_TYPE"] = "wayland"
++    os.environ["XDG_CURRENT_DESKTOP"] = "KDE"
+     defaults = qde_config / "mimeapps.list"
+     if not defaults.exists():
+         write_if_changed(defaults, "[Default Applications]\ninode/directory=org.kde.dolphin.desktop;\n")
+diff --git a/qde/session/qde.desktop b/qde/session/qde.desktop
+index cd7fa5a73f..7866f695ef 100644
+--- a/qde/session/qde.desktop
++++ b/qde/session/qde.desktop
+@@ -1,6 +1,6 @@
+ [Desktop Entry]
+ Name=QDE
+-Comment=YHWH desktop with KDE Plasma and Dolphin
++Comment=YHWH desktop with KWin and Dolphin
+ Exec=@session@
+ TryExec=@session@
+ Type=Application

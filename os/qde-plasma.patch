@@ -1,0 +1,57 @@
+--- a/applets/kicker/systementry.cpp
++++ b/applets/kicker/systementry.cpp
+@@ -193,7 +193,7 @@
+         return i18n("Lock");
+         break;
+     case LogoutSession:
+-        return i18n("Log Out");
++        return i18n("Log Out of QDE");
+         break;
+     case SaveSession:
+         return i18n("Save Session");
+--- a/containmentactions/contextmenu/menu.cpp
++++ b/containmentactions/contextmenu/menu.cpp
+@@ -127,7 +127,7 @@
+         m_logoutAction->setShortcut(KGlobalAccel::self()->globalShortcut(QStringLiteral("ksmserver"), QStringLiteral("Show Logout Prompt")).value(0));
+         connect(m_logoutAction, &QAction::triggered, this, &ContextMenu::startLogout);
+ 
+-        m_configureDisplaysAction = new QAction(i18nc("plasma_containmentactions_contextmenu", "Display Configuration"), this);
++        m_configureDisplaysAction = new QAction(i18nc("plasma_containmentactions_contextmenu", "QDE Display Configuration"), this);
+         m_configureDisplaysAction->setIcon(QIcon::fromTheme(QStringLiteral("preferences-desktop-display")));
+         connect(m_configureDisplaysAction, &QAction::triggered, this, &ContextMenu::configureDisplays);
+ 
+--- a/lookandfeel/org.kde.breeze/contents/logout/Logout.qml
++++ b/lookandfeel/org.kde.breeze/contents/logout/Logout.qml
+@@ -325,8 +325,8 @@
+             LogoutButton {
+                 id: logoutButton
+                 icon.name: "system-log-out"
+-                text: root.showAllOptions ? i18nd("plasma_lookandfeel_org.kde.lookandfeel", "&Log Out")
+-                                          : i18nd("plasma_lookandfeel_org.kde.lookandfeel", "&Log Out Now")
++                text: root.showAllOptions ? i18nd("plasma_lookandfeel_org.kde.lookandfeel", "&Log Out of QDE")
++                                          : i18nd("plasma_lookandfeel_org.kde.lookandfeel", "&Log Out of QDE Now")
+                 onClicked: root.logoutRequested()
+                 KeyNavigation.left: shutdownWithoutUpdatesButton.visible ? shutdownWithoutUpdatesButton : (shutdownButton.visible ? shutdownButton : (rebootWithoutUpdatesButton.visible ? rebootWithoutUpdatesButton : (rebootButton.visible ? rebootButton : (hibernateButton.visible ? hibernateButton : (suspendButton.visible ? suspendButton : cancelButton)))))
+                 KeyNavigation.right: cancelButton
+--- a/lookandfeel/org.kde.breeze/contents/splash/Splash.qml
++++ b/lookandfeel/org.kde.breeze/contents/splash/Splash.qml
+@@ -76,7 +76,7 @@
+             Text {
+                 color: "#eff0f1"
+                 anchors.verticalCenter: parent.verticalCenter
+-                text: i18ndc("plasma_lookandfeel_org.kde.lookandfeel", "This is the first text the user sees while starting in the splash screen, should be translated as something short, is a form that can be seen on a product. Plasma is the project name so shouldn't be translated.", "Plasma made by KDE")
++                text: i18ndc("plasma_lookandfeel_org.kde.lookandfeel", "This is the first text the user sees while starting in the splash screen, should be translated as something short, is a form that can be seen on a product. Plasma is the project name so shouldn't be translated.", "QDE Plasma")
+                 Accessible.name: text
+                 Accessible.role: Accessible.StaticText
+             }
+--- a/shell/main.cpp
++++ b/shell/main.cpp
+@@ -105,7 +105,7 @@
+     // This does not make much sense for plasmashell.
+     app.removeLibraryPath(QCoreApplication::applicationDirPath());
+ 
+-    KAboutData aboutData(QStringLiteral("plasmashell"), QString(), QStringLiteral(PROJECT_VERSION), i18n("Plasma Shell"), KAboutLicense::GPL);
++    KAboutData aboutData(QStringLiteral("plasmashell"), QString(), QStringLiteral(PROJECT_VERSION), i18n("QDE Plasma Shell"), KAboutLicense::GPL);
+ 
+     KAboutData::setApplicationData(aboutData);
+     KCrash::initialize();

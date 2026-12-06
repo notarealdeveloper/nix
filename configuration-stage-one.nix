@@ -31,12 +31,14 @@
     htop
     lsof
     pciutils
+    alsa-utils
     cryptsetup
     btrfs-progs
     e2fsprogs
     dosfstools
     efibootmgr
     xclip
+    wl-clipboard
     xdotool
     inotify-tools
     man-pages

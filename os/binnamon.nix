@@ -2,20 +2,50 @@
 { config, lib, pkgs, ... }:
 
 let
-  inherit (pkgs) cinnamon cinnamon-session;
-  wallpaper = ./binnamon-wallpaper.png;
-  lightdmShare = "/etc/lightdm/desktops";
-  lightdmEnabled = config.services.xserver.displayManager.lightdm.enable;
+  inherit (pkgs) cinnamon-session cinnamon-settings-daemon;
+  # Overlay the local fork revisions on the pinned sources for portable builds.
+  fork = pkgs.applyPatches {
+    name = "binnamon-source";
+    inherit src;
+    patches = [ ./binnamon/cinnamon.patch ./binnamon/tabs.patch ];
+  };
+  muffin = pkgs.muffin.overrideAttrs (old: {
+    patches = old.patches ++ [ ./binnamon/muffin.patch ];
+  });
+  nemo = pkgs.nemo.overrideAttrs (old: {
+    patches = old.patches ++ [ ./binnamon/nemo.patch ];
+  });
+  cinnamon = pkgs.cinnamon.override { inherit muffin nemo; };
+  background = {
+    picture-uri = "file://${./binnamon-wallpaper.png}";
+    picture-options = "zoom";
+    primary-color = "#3d3d38384646";
+  };
+  recorderPlugins = with pkgs.gst_all_1; [
+    gst-plugins-base
+    gst-plugins-good
+  ];
+  # The workspace starts session services here and manages the Nemo desktop itself.
+  autostart = [
+    "${cinnamon-settings-daemon}/etc/xdg/autostart/*.desktop"
+    "${pkgs.at-spi2-core}/etc/xdg/autostart/at-spi-dbus-bus.desktop"
+    "${pkgs.gnome-keyring}/etc/xdg/autostart/gnome-keyring-*.desktop"
+    "${pkgs.xapp}/etc/xdg/autostart/xapp-sn-watcher.desktop"
+    "${pkgs.xdg-user-dirs}/etc/xdg/autostart/xdg-user-dirs.desktop"
+  ]
+  ++ lib.optional config.services.touchegg.enable "${pkgs.touchegg}/etc/xdg/autostart/touchegg.desktop"
+  ++ lib.optional config.services.orca.enable "${pkgs.orca}/etc/xdg/autostart/orca-autostart.desktop"
+  ++ lib.optional config.services.blueman.enable "${pkgs.blueman}/etc/xdg/autostart/blueman.desktop";
 
   binnamon = pkgs.runCommand "binnamon" {
     nativeBuildInputs = [ pkgs.makeWrapper ];
-    passthru.providedSessions = [ "binnamon" ];
+    passthru.providedSessions = [ "binnamon-session" ];
   } ''
     mkdir -p "$out/bin" "$out/share/xsessions" \
-      "$out/share/cinnamon-session/sessions" "$out/share/binnamon"
-    cp -r --no-preserve=mode ${src}/js "$out/share/binnamon/js"
+      "$out/share/cinnamon-session/sessions" "$out/share/binnamon" "$out/etc/xdg/autostart"
+    cp -r --no-preserve=mode ${fork}/js "$out/share/binnamon/js"
     ln -s ${cinnamon}/share/cinnamon/js/misc/config.js "$out/share/binnamon/js/misc/config.js"
-    makeWrapper ${src}/binnamon/yhwh "$out/bin/binnamon-yhwh" \
+    makeWrapper ${fork}/binnamon/yhwh "$out/bin/binnamon-yhwh" \
       --set-default YHWH_NODE ${pkgs.nodejs}/bin/node \
       --set-default YHWH_ELECTRON ${pkgs.electron}/bin/electron
 
@@ -24,7 +54,7 @@ let
     binnamonSettings="$out/share/binnamon/cinnamon-settings"
     cp -rs --no-preserve=mode "$stockSettings" "$binnamonSettings"
     unlink "$binnamonSettings/cinnamon-settings.py"
-    substitute ${src}/files/usr/share/cinnamon/cinnamon-settings/cinnamon-settings.py \
+    substitute ${fork}/files/usr/share/cinnamon/cinnamon-settings/cinnamon-settings.py \
       "$binnamonSettings/cinnamon-settings.py" \
       --replace-fail '#!/usr/bin/python3' "$(head -n1 "$stockSettings/cinnamon-settings.py")" \
       --replace-fail '/usr/share/locale' '/run/current-system/sw/share/locale'
@@ -33,23 +63,27 @@ let
     chmod +x "$out/bin/cinnamon-settings" "$binnamonSettings/cinnamon-settings.py"
     wrapProgram "$out/bin/cinnamon-settings" --set BINNAMON_SESSION 1
 
-    # Use Cinnamon's full set of session components, including the Nemo desktop.
-    substitute ${cinnamon}/share/cinnamon-session/sessions/cinnamon.session \
-      "$out/share/cinnamon-session/sessions/binnamon.session" \
-      --replace-fail 'Name=Cinnamon' 'Name=Binnamon'
-    substitute ${src}/binnamon/session/binnamon.desktop "$out/share/xsessions/binnamon.desktop" \
+    for entry in ${lib.concatStringsSep " " autostart}; do
+      if [ -f "$entry" ]; then ln -s "$entry" "$out/etc/xdg/autostart/"; fi
+    done
+    install -m644 ${fork}/binnamon/session/binnamon.session "$out/share/cinnamon-session/sessions/"
+    substitute ${fork}/binnamon/session/binnamon.desktop "$out/share/xsessions/binnamon-session.desktop" \
       --replace-fail '@session@' "$out/bin/binnamon-session" \
-      --replace-fail 'YHWH desktop with Cinnamon window management' 'Binnamon desktop with Cinnamon window management'
-    echo 'X-LightDM-DesktopName=X-Cinnamon' >> "$out/share/xsessions/binnamon.desktop"
+      --replace-fail 'YHWH desktop with Cinnamon window management' 'Binnamon desktop with the YHWH window workspace'
+    echo 'X-LightDM-DesktopName=X-Cinnamon' >> "$out/share/xsessions/binnamon-session.desktop"
+
     makeWrapper ${cinnamon-session}/bin/cinnamon-session "$out/bin/binnamon-session" \
-      --add-flags --session=binnamon \
-      --set-default BINNAMON_SESSION 1 \
+      --add-flags "--session=binnamon --autostart=$out/etc/xdg/autostart" \
+      --set BINNAMON_SESSION 1 \
+      --set BINNAMON_NEMO_DESKTOP ${nemo}/bin/nemo-desktop \
+      --set BINNAMON_SCREEN_RECORDER 1 \
       --set CINNAMON_JS "$out/share/binnamon/js" \
       --set DCONF_PROFILE binnamon \
       --set XDG_CURRENT_DESKTOP X-Cinnamon \
-      --set XDG_SESSION_DESKTOP cinnamon \
-      --prefix PATH : "$out/bin:${cinnamon}/bin:${pkgs.xprop}/bin" \
-      --prefix XDG_DATA_DIRS : "$out/share:${cinnamon}/share"
+      --set XDG_SESSION_DESKTOP binnamon \
+      --prefix GST_PLUGIN_PATH_1_0 : "${lib.makeSearchPath "lib/gstreamer-1.0" recorderPlugins}" \
+      --prefix PATH : "$out/bin:${cinnamon}/bin:${nemo}/bin:${pkgs.xprop}/bin" \
+      --prefix XDG_DATA_DIRS : "$out/share:${cinnamon}/share:${nemo}/share"
   '';
 in
 {
@@ -62,26 +96,27 @@ in
 
   services.displayManager = {
     sessionPackages = [ binnamon ];
-    defaultSession = "binnamon";
-    generic.environment.XDG_DATA_DIRS = lib.mkIf lightdmEnabled (lib.mkForce lightdmShare);
+    defaultSession = "binnamon-session";
   };
 
-  # LightDM reads its directory list at startup. Keep those paths stable across
-  # rebuilds so the daemon and greeter see the same session entries. A daemon
-  # started before this configuration needs one restart to use the stable path.
-  environment.etc."lightdm/desktops" = lib.mkIf lightdmEnabled {
-    source = "${config.services.displayManager.sessionData.desktops}/share";
-  };
-  services.xserver.displayManager.lightdm = lib.mkIf lightdmEnabled {
-    extraConfig = ''
-      sessions-directory = ${lightdmShare}/xsessions:${lightdmShare}/wayland-sessions
-    '';
-    extraSeatDefaults = ''
-      user-session = ${config.services.displayManager.defaultSession}
-    '';
-  };
+  # Cinnamon reads the command when it registers the shortcut at startup.
+  services.xserver.displayManager.sessionCommands = ''
+    case "''${DESKTOP_SESSION:-}" in
+      cinnamon|binnamon-session)
+        shortcut=/org/cinnamon/desktop/keybindings/custom-keybindings/custom0/command
+        case "$(${pkgs.dconf}/bin/dconf read "$shortcut")" in
+          "'binnamon-terminal'"|"'binnamon-yhwh --external-terminal'")
+            ${pkgs.dconf}/bin/dconf write "$shortcut" "'terminal'"
+            ;;
+        esac
+        ;;
+    esac
+  '';
 
   environment.systemPackages = [ pkgs.mint-themes pkgs.numix-icon-theme-circle ];
+  programs.dconf.profiles.user.databases = [
+    { settings."org/cinnamon/desktop/background" = background; }
+  ];
   programs.dconf.profiles.binnamon.databases = [
     {
       settings = {
@@ -108,11 +143,7 @@ in
           ];
           next-applet-id = lib.gvariant.mkInt32 17;
         };
-        "org/cinnamon/desktop/background" = {
-          picture-uri = "file://${wallpaper}";
-          picture-options = "zoom";
-          primary-color = "#3d3d38384646";
-        };
+        "org/cinnamon/desktop/background" = background;
         "org/cinnamon/desktop/interface" = {
           cursor-theme = "Bibata-Modern-Classic";
           font-name = "Noto Sans 10";

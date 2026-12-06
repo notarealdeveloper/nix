@@ -85,6 +85,28 @@ in
   # flake.nix also imports os/binnamon.nix for full native laptop builds.
   imports = [ ./configuration-stage-one.nix ];
 
+  hardware.graphics.extraPackages = lib.optionals (config.networking.hostName == "turing") [
+    pkgs.intel-media-driver
+  ];
+
+  console.keyMap = pkgs.writeText "us-caps-escape.map" ''
+    include "${pkgs.kbd}/share/keymaps/i386/qwerty/us.map.gz"
+    # Map 13 is Shift (1) + Control (4) + Alt (8). Send the CSI-u chord to Shaddai.
+    keymaps 0-2,4-6,8-9,12-13
+    keycode 58 = Escape
+    # Keep Ctrl+Shift distinct from the unshifted control codes on a Linux VT.
+    shift control keycode 18 = F72
+    string F72 = "\033[101;6u"
+    shift control keycode 48 = F73
+    string F73 = "\033[98;6u"
+    shift control keycode 33 = F74
+    string F74 = "\033[102;6u"
+    shift control alt keycode 19 = F70
+    string F70 = "\033[114;8u"
+    shift control alt keycode 21 = F71
+    string F71 = "\033[121;8u"
+  '';
+
   i18n.inputMethod.ibus.engines = with pkgs.ibus-engines; [
     libpinyin
     anthy
@@ -514,14 +536,14 @@ in
   # os virtualization
   virtualisation.docker.enable = true;
 
-  # Create autostart .desktop files for programs
-  # that should be automatically started by all
-  # desktop environments
+  # The Conky launcher replaces other Conky processes for this user.
+  # Keep it out of the KDE and QDE Plasma sessions.
   environment.etc."xdg/autostart/conky.desktop".text = ''
     [Desktop Entry]
     Type=Application
     Name=Conky
     Exec=conky-smart-start
+    NotShowIn=KDE;
     AutostartCondition=GNOME3 unless-session binnamon
     X-GNOME-Autostart-enabled=true
     NoDisplay=false

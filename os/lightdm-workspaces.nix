@@ -1,0 +1,29 @@
+{ config, lib, pkgs, ... }:
+
+let
+  displayManager = config.services.displayManager;
+  lightdmShare = "/etc/lightdm/desktops";
+  desktops = displayManager.sessionData.desktops;
+  workspaces = pkgs.runCommand "lightdm-workspaces" { } ''
+    mkdir -p "$out/xsessions" "$out/wayland-sessions"
+    for session in cinnamon binnamon-session kde ${lib.optionalString config.services.desktopManager.qde.enable "qde"}; do
+      entry="${desktops}/share/xsessions/$session.desktop"
+      test -f "$entry"
+      ln -s "$entry" "$out/xsessions/"
+    done
+  '';
+in
+lib.mkIf config.services.xserver.displayManager.lightdm.enable {
+  # The greeter and daemon read the same stable paths across system upgrades.
+  environment.etc."lightdm/desktops".source = workspaces;
+  services.displayManager.generic.environment.XDG_DATA_DIRS = lib.mkForce lightdmShare;
+  services.xserver.displayManager.lightdm = {
+    extraConfig = ''
+      minimum-vt = 7
+      sessions-directory = ${lightdmShare}/xsessions:${lightdmShare}/wayland-sessions
+    '';
+    extraSeatDefaults = ''
+      user-session = ${displayManager.defaultSession}
+    '';
+  };
+}
