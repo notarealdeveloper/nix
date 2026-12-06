@@ -366,8 +366,13 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
     '';
   };
 
-  # Desktop autostart configuration (conditional)
+  # Desktop configuration
   xdg.configFile = lib.mkIf desktop {
+    "mpv/input.conf".text = ''
+      WHEEL_UP add volume 5
+      WHEEL_DOWN add volume -5
+    '';
+
     "autostart/setup-cinnamon.desktop".text = ''
       [Desktop Entry]
       Type=Application
