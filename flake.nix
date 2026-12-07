@@ -13,7 +13,7 @@
     nixpkgs-kde-x11.url = "github:NixOS/nixpkgs/64ac961a07ffd23b52f06ae9f6e6fc84dad7906e";
 
     binnamon = {
-      url = "github:the-third-mountain/binnamon";
+      url = "github:the-third-mountain/benammon";
       flake = false;
     };
 

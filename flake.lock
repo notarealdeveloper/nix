@@ -27,13 +27,13 @@
         "lastModified": 1796552207,
         "narHash": "sha256-4nDBs0+Ci7s3JT/ziQyzuIbmMSXESgyVbJXcZ07nX/0=",
         "owner": "the-third-mountain",
-        "repo": "binnamon",
+        "repo": "benammon",
         "rev": "06947cbded9ef2fcd12d378f7430a26ebb947013",
         "type": "github"
       },
       "original": {
         "owner": "the-third-mountain",
-        "repo": "binnamon",
+        "repo": "benammon",
         "type": "github"
       }
     },
