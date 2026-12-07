@@ -1,4 +1,4 @@
-wallpaper = os/binnamon-wallpaper.png
+wallpaper = etc/wallpapers/sinai.png
 interface-font = Noto Sans 10
 document-font = Noto Sans 10
 monospace-font = Noto Sans Mono 10
