@@ -3,12 +3,6 @@
 
 let
   inherit (pkgs) cinnamon-session cinnamon-settings-daemon;
-  # Overlay the local fork revisions on the pinned sources for portable builds.
-  fork = pkgs.applyPatches {
-    name = "binnamon-source";
-    inherit src;
-    patches = [ ./binnamon/cinnamon.patch ./binnamon/tabs.patch ];
-  };
   muffin = pkgs.muffin.overrideAttrs (old: {
     patches = old.patches ++ [ ./binnamon/muffin.patch ];
   });
@@ -41,9 +35,9 @@ let
   } ''
     mkdir -p "$out/bin" "$out/share/xsessions" \
       "$out/share/cinnamon-session/sessions" "$out/share/binnamon" "$out/etc/xdg/autostart"
-    cp -r --no-preserve=mode ${fork}/js "$out/share/binnamon/js"
+    cp -r --no-preserve=mode ${src}/js "$out/share/binnamon/js"
     ln -s ${cinnamon}/share/cinnamon/js/misc/config.js "$out/share/binnamon/js/misc/config.js"
-    makeWrapper ${fork}/binnamon/yhwh "$out/bin/binnamon-yhwh" \
+    makeWrapper ${src}/binnamon/yhwh "$out/bin/binnamon-yhwh" \
       --set-default YHWH_NODE ${pkgs.nodejs}/bin/node \
       --set-default YHWH_ELECTRON ${pkgs.electron}/bin/electron
 
@@ -52,7 +46,7 @@ let
     binnamonSettings="$out/share/binnamon/cinnamon-settings"
     cp -rs --no-preserve=mode "$stockSettings" "$binnamonSettings"
     unlink "$binnamonSettings/cinnamon-settings.py"
-    substitute ${fork}/files/usr/share/cinnamon/cinnamon-settings/cinnamon-settings.py \
+    substitute ${src}/files/usr/share/cinnamon/cinnamon-settings/cinnamon-settings.py \
       "$binnamonSettings/cinnamon-settings.py" \
       --replace-fail '#!/usr/bin/python3' "$(head -n1 "$stockSettings/cinnamon-settings.py")" \
       --replace-fail '/usr/share/locale' '/run/current-system/sw/share/locale'
@@ -67,8 +61,8 @@ let
     ${lib.optionalString (conky.enable && builtins.elem "binnamon" defaults.systemMonitor.sessions) ''
       install -m644 ${pkgs.writeText "conky.desktop" conky.desktopEntry} "$out/etc/xdg/autostart/conky.desktop"
     ''}
-    install -m644 ${fork}/binnamon/session/binnamon.session "$out/share/cinnamon-session/sessions/"
-    substitute ${fork}/binnamon/session/binnamon.desktop "$out/share/xsessions/binnamon-session.desktop" \
+    install -m644 ${src}/binnamon/session/binnamon.session "$out/share/cinnamon-session/sessions/"
+    substitute ${src}/binnamon/session/binnamon.desktop "$out/share/xsessions/binnamon-session.desktop" \
       --replace-fail '@session@' "$out/bin/binnamon-session" \
       --replace-fail 'YHWH desktop with Cinnamon window management' 'Binnamon desktop with the YHWH window workspace'
     echo 'X-LightDM-DesktopName=X-Cinnamon' >> "$out/share/xsessions/binnamon-session.desktop"
