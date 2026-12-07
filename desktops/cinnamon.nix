@@ -44,6 +44,7 @@ let
     fullscreen-window = "toggle-fullscreen";
   } // workspaceBindings "switch-workspace" "switch-to-workspace"
     // workspaceBindings "move-to-workspace" "move-to-workspace";
+  cinnamonWmBindings = { close = [ "<Alt>F4" "<Super>q" ]; } // nativeBindings wmBindings;
   mediaBindings = {
     screenshot-screen = "screenshot";
     screenshot-screen-copy = "screenshot-clip";
@@ -166,6 +167,8 @@ let
       next-applet-id = gvariant.mkInt32 nextAppletId;
       panels-enabled = [ "1:0:${defaults.panelSettings.position}" ];
       panels-height = [ "1:${toString defaults.panelSettings.height}" ];
+      # The bare CLI prints help. Alt+F2 should start the desktop application.
+      run-dialog-aliases = [ "yhwh:${apps.yhwh.command} --desktop-launch" ];
     };
     "org/cinnamon/desktop/applications/terminal" = terminal;
     "org/cinnamon/desktop/background" = {
@@ -179,7 +182,7 @@ let
     "${keybindingPath}" = {
       custom-list = map (binding: binding.id) customBindings ++ [ "__dummy__" ];
     } // nativeBindings { show-desktop-widgets = "show-desklets"; };
-    "${keybindingPath}/wm" = nativeBindings wmBindings;
+    "${keybindingPath}/wm" = cinnamonWmBindings;
     "${keybindingPath}/media-keys" = nativeBindings mediaBindings;
     "org/cinnamon/desktop/peripherals/keyboard" = {
       delay = gvariant.mkUint32 defaults.input.repeat-delay;

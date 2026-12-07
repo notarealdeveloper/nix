@@ -94,6 +94,12 @@
                 # X commands fail before login. Load only the system environment.
                 serviceConfig.ExecStart = lib.mkForce (toString (pkgs.writeShellScript "activate-jason-home" ''
                   . /etc/profile
+                  # Use the live user's bus so Cinnamon receives dconf changes.
+                  runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$UID}"
+                  if [ -S "$runtime_dir/bus" ]; then
+                    export XDG_RUNTIME_DIR="$runtime_dir"
+                    export DBUS_SESSION_BUS_ADDRESS="''${DBUS_SESSION_BUS_ADDRESS:-unix:path=$runtime_dir/bus}"
+                  fi
                   exec ${config.home-manager.users.jason.home.activationPackage}/activate --driver-version ${if config.home-manager.enableLegacyProfileManagement then "0" else "1"}
                 ''));
               };

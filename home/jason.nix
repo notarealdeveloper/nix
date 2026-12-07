@@ -203,10 +203,6 @@ in {
       ".ipython/profile_default/startup/00-pyrc.py".source = link "${exec.dst}/bin/pyrc";
 
       # symlinks from personal
-      # ".xprofile".text    = ''setxkbmap -option caps:escape'';
-      # ".profile".source   = link "${personal.dst}/etc/profile";
-      # ".profile".source   = lib.mkDefault (link "${personal.dst}/etc/profile");
-      ".profile".source         = lib.mkForce (link "${personal.dst}/etc/profile");
       ".XCompose".source        = lib.mkForce (link "${personal.dst}/etc/XCompose");
       ".tmux.conf".source       = lib.mkForce (link "${personal.dst}/etc/tmux.conf");
       ".tmux.conf.local".source = lib.mkForce (link "${personal.dst}/etc/tmux.conf.local");
@@ -305,12 +301,19 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
   ] ++ lib.optionals private [
     "${secret.dst}/bin"
     "${secret.dst}/bin/o"
+  ] ++ [
+    "${config.home.homeDirectory}/.global/bin"
   ];
   home.sessionVariables = lib.mkIf desktop desktopDefaults.sessionVariables;
 
   # Bash configuration (consolidated with conditional private sources)
   programs.bash = {
     enable = true;
+    profileExtra = ''
+      if [ -f "${personal.dst}/etc/profile" ]; then
+        . "${personal.dst}/etc/profile"
+      fi
+    '';
     bashrcExtra = ''
       if [ -f "${lord.dst}/etc/bashrc" ]; then
         source "${lord.dst}/etc/bashrc"
