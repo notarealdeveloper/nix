@@ -4,6 +4,7 @@ let
   inherit (pkgs) lib;
   inherit (lib) gvariant;
   defaults = import ./defaults.nix { inherit lib; };
+  appearance = import ./appearance.nix { inherit pkgs; };
   apps = defaults.appsFor {
     fileManager = "nemo";
     settings = { desktopId = "cinnamon-settings.desktop"; command = "cinnamon-settings"; };
@@ -150,8 +151,9 @@ let
   toolbarHas = button: builtins.elem button file.toolbar-buttons;
   interface = with defaults.appearance; {
     font-name = interface-font;
-    gtk-theme = interface-theme;
-    inherit icon-theme cursor-theme;
+    gtk-theme = appearance.gtk.name;
+    icon-theme = appearance.icons.name;
+    inherit cursor-theme;
     clock-show-seconds = defaults.clock.show-seconds;
   };
   terminal = { exec = apps.terminal.command; exec-arg = apps.terminal.execArg or "-e"; };
@@ -207,6 +209,8 @@ let
     "org/gnome/desktop/interface" = interface // {
       document-font-name = defaults.appearance.document-font;
       monospace-font-name = defaults.appearance.monospace-font;
+    } // lib.optionalAttrs appearance.pillarInterface {
+      color-scheme = "prefer-dark";
     };
     "org/gnome/desktop/privacy" = privacy;
     "org/gnome/desktop/wm/preferences" = {
@@ -248,6 +252,9 @@ let
       sidebar-bookmark-breakpoint = gvariant.mkInt32 file.sidebar-bookmark-breakpoint;
       start-with-sidebar = file.sidebar;
     };
+  } // lib.optionalAttrs appearance.pillarInterface {
+    "org/cinnamon/theme".name = appearance.gtk.name;
+    "org/x/apps/portal".color-scheme = "prefer-dark";
   } // bindingSettings;
 
   gnomeTerminalIni = pkgs.writeText "gnome-terminal-preferences.ini" (lib.generators.toDconfINI {
@@ -272,6 +279,7 @@ in
       num-workspaces = gvariant.mkInt32 4;
       theme = "Mint-Y";
     };
+  } // lib.optionalAttrs (!appearance.pillarInterface) {
     "org/cinnamon/theme".name = "Mint-Y-Dark-Aqua";
   };
 

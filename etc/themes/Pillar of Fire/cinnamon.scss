@@ -1,0 +1,44 @@
+#panel, .panel-status-button {
+  color: $pillar-parchment;
+}
+
+.panel-top, .panel-bottom, .panel-left, .panel-right {
+  background-color: $pillar-ash;
+  background-gradient-start: $pillar-title;
+  background-gradient-end: $pillar-ash;
+}
+
+.panel-top, .panel-bottom { background-gradient-direction: vertical; }
+.panel-left, .panel-right { background-gradient-direction: horizontal; }
+.panel-top { box-shadow: 0 1px $pillar-copper; }
+.panel-bottom { box-shadow: 0 -1px $pillar-copper; }
+.panel-left { box-shadow: 1px 0 $pillar-copper; }
+.panel-right { box-shadow: -1px 0 $pillar-copper; }
+
+.menu, .modal-dialog {
+  border: 1px solid $pillar-copper;
+  background-color: $pillar-window;
+}
+
+.menu-favorites-box {
+  background-color: $pillar-ash;
+  border: 1px solid $pillar-copper;
+}
+
+.menu-application-button-selected, .menu-category-button-selected,
+.menu-category-button:hover, .popup-menu-item:active {
+  background-color: $pillar-ember;
+  color: $pillar-parchment;
+}
+
+#menu-search-entry:focus, #appmenu-search-entry:focus, .run-dialog-entry:focus {
+  border-color: $pillar-gold;
+}
+
+.slider { -slider-active-background-color: $pillar-gold; }
+.cinnamon-link, .cinnamon-link:hover { color: $pillar-link; }
+.calendar-today { border: 1px solid $pillar-gold; }
+
+.window-list-item-box:focus, .grouped-window-list-item-box:focus {
+  background-color: $pillar-copper;
+}

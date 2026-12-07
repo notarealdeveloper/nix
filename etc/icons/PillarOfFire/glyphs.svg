@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="yhwh">
+    <path d="M31 13c6 3 10 9 9 14-.7 3.1-2.7 5.6-2.3 8.5.3 2.2 1.7 4 3.4 5.5-5 .2-8.7-2.3-9.5-6.5-.5-2.2 0-4.3.4-6.5-4.4 3-6.6 6.9-5.5 10.9-5-2.8-6.6-7.1-3.8-12.3 2.8-5.1 7.9-7.6 8.3-13.6Z" fill="url(#fire)"/>
+    <path d="M33 20c3.1 3 2.7 6.4 1.8 9.4-.7 2.2-.8 4.2.4 6.6-3.1-1.7-4.4-4.7-3.2-7.6 1.1-3 1.8-5.2 1-8.4Z" fill="#fff1ce"/>
+    <path d="M18 42c1.7-2.6 6.2-3.4 9.9-1.6 2.3 1.2 4.7 1.9 6.9 1.4m-11.3 3.5c1.6-1 4.6-1.2 7.5-.1 3.9 1.5 10.2 1.8 14.3-.8m-2.4-6.1c1.4-.4 3.3.4 3.8 1.6" fill="none" stroke="#e3b480" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="24" cy="18" r="1.25" fill="#f5b76a"/>
+    <circle cx="43" cy="23" r="1" fill="#f5b76a"/>
+  </g>
+  <g id="google-chrome">
+    <path d="M18 25a15.9 15.9 0 0 1 28-1.4H31a8 8 0 0 0-6.7 4.6Z" fill="url(#fire)"/>
+    <path d="M46.7 26.2a15.9 15.9 0 0 1-12.9 20l7.3-13a8 8 0 0 0-.3-7Z" fill="url(#gold)"/>
+    <path d="M17 28 24.2 39.4a8 8 0 0 0 6.8 3.4l-2.5 4A15.9 15.9 0 0 1 17 28Z" fill="url(#sea)"/>
+    <circle cx="32" cy="32.5" r="6.5" fill="#edcf9e" stroke="#291a18" stroke-width="1.2"/>
+    <circle cx="32" cy="32.5" r="3.6" fill="#77513e"/>
+  </g>
+  <g id="firefox">
+    <circle cx="33.5" cy="31.5" r="11" fill="#73a59b"/>
+    <path d="M30 24c-4 2-4.5 5.4-2.5 8l4.7 1.7 1.7 4.8 5.6-.7 1.8-6.5-3.9-3-3.6.3Z" fill="#355851"/>
+    <path d="M20.4 18.4c.2 5 1.5 6.5 4.4 7.6 1.5-2.2 3.1-3 5.1-3.4-.5 1.4-.6 2.9.1 4.6-4.1.4-6.7 3.2-6.5 6.3.3 5 5.8 7.7 10.8 6.3 7.5-2.1 9.7-9.2 5.4-16.3-1.2-2.2-2.7-4.4-2.7-7.8 2.1 2.8 6.2 5.2 8.6 10 4.9 10.1-1.2 20.2-11.8 21.1-8.3.7-15.8-4.3-17-11.8-.9-5.5 1.2-8.6 3.6-16.6Z" fill="url(#fire)"/>
+  </g>
+  <g id="web-browser" fill="none" stroke="url(#sea)" stroke-width="2.6">
+    <circle cx="32" cy="31.5" r="14.5"/>
+    <ellipse cx="32" cy="31.5" rx="6.2" ry="14.5"/>
+    <path d="M18 27h28m-28 9h28"/>
+  </g>
+  <g id="com.mitchellh.ghostty">
+    <path d="M18.5 31a13.5 13.5 0 1 1 27 0v12.5l-5.7-3.3-4 3.2-3.8-3.2-4 3.2-4-3.2-5.5 3.3Z" fill="url(#gold)"/>
+    <path d="M24 30l3.8 3.6L24 37m9.7 0h6.4" fill="none" stroke="#392821" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M25 25a8.7 8.7 0 0 1 9.4-3.6" fill="none" stroke="#fff1ce" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+  <g id="utilities-terminal">
+    <rect x="16" y="20" width="32" height="24" rx="4" fill="#191514" stroke="url(#gold)" stroke-width="2.2"/>
+    <path d="M23 27l5.5 5.1L23 37m11 0h7" fill="none" stroke="#f4c584" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="org.gnome.Terminal">
+    <rect x="16" y="20" width="32" height="24" rx="4" fill="#211919" stroke="url(#gold)" stroke-width="2.3"/>
+    <path d="M17.5 24h29M22 29l4.8 4-4.8 4m9.6 0h8.7" fill="none" stroke="#f5d5a0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="21" cy="22.1" r=".9" fill="#f5d5a0"/>
+  </g>
+  <g id="org.kde.konsole">
+    <rect x="16.5" y="20" width="31" height="24" rx="4" fill="#182623" stroke="url(#sea)" stroke-width="2.2"/>
+    <path d="M22 27l6 5-6 5m11-9h8v9h-8Z" fill="none" stroke="#abd1b5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="system-file-manager">
+    <path d="M16 23h12l4 4h14a3 3 0 0 1 3 3v11a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V26a3 3 0 0 1 1-3Z" fill="#a76039"/>
+    <path d="M19 26h26v9H19Z" fill="#f3d0a0"/>
+    <path d="M18 30h28a3 3 0 0 1 3 3.5l-2 8.6a3 3 0 0 1-3 2.4H20a3 3 0 0 1-3-2.4l-2-8.6a3 3 0 0 1 3-3.5Z" fill="url(#gold)" stroke="#8b5233" stroke-width="1.2"/>
+    <path d="M27 36h10" stroke="#754328" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g id="obsidian">
+    <path d="M30 15l12 8 3.3 17.1-10.8 7.5-14.4-7.5-1.6-14.5Z" fill="url(#stone)"/>
+    <path d="M30 15l-2.2 15.5-9.3-4.9Zm-2.2 15.5 12.6-.6-5.9 17.7-14.4-7.5Z" fill="#6c4761"/>
+    <path d="M30 15l10.4 14.9L42 23Zm10.4 14.9 4.9 10.2-10.8 7.5Z" fill="#d1b3c7"/>
+    <path d="M30 15l-2.2 15.5 12.6-.6M27.8 30.5l6.7 17.1" fill="none" stroke="#f0d7d8" stroke-width="1.1" opacity=".65"/>
+  </g>
+  <g id="org.gnome.gedit">
+    <path d="M20 17h15l8 8v20a2 2 0 0 1-2 2H20a2 2 0 0 1-2-2V19a2 2 0 0 1 2-2Z" fill="url(#gold)"/>
+    <path d="M35 17v8h8M24 29h12m-12 6h8m-8 6h6" fill="none" stroke="#67412d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M33.5 39.5 44 27l4 3.4-10.6 12.3-5 1.1Z" fill="#fae2be" stroke="#4d2b23" stroke-width="1.3" stroke-linejoin="round"/>
+  </g>
+  <g id="gvim">
+    <path d="M32 16 48 31 32 47 16 31Z" fill="#41695e" stroke="url(#sea)" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M20 23h12v2.6h-2.7l3.8 12 5.5-12h-3V23h9v2.6h-2.8L32 44.5h-2.8l-6.6-18.9H20Z" fill="url(#gold)" stroke="#322820" stroke-width=".8"/>
+  </g>
+  <g id="vscode">
+    <path d="m44.5 16 5 2.8v26.4l-5 2.8-17.7-13.3-6.2 5.1-4.1-2.4 6.3-5.6-6.3-5.6 4.1-2.4 6.2 5Zm-12 16 11.2 8.3V23.8Z" fill="url(#sea)" fill-rule="evenodd"/>
+    <path d="m44.5 16-1 7.8-11 8.2-5.7-3.2Z" fill="#c1d7b5"/>
+  </g>
+  <g id="zed">
+    <path d="M18 19h28v5L28 41h18v5H18v-5l18-17H18Z" fill="url(#sea)"/>
+    <path d="M12 29h9m22 7h9" stroke="#edcf9e" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+  <g id="preferences-desktop" fill="none" stroke="url(#gold)" stroke-width="2.7" stroke-linecap="round">
+    <path d="M17 23h30m-30 9h30m-30 9h30"/>
+    <g fill="#3b271f"><circle cx="27" cy="23" r="3.5"/><circle cx="38" cy="32" r="3.5"/><circle cx="24" cy="41" r="3.5"/></g>
+  </g>
+  <g id="cs-universal-access">
+    <circle cx="32" cy="20.6" r="3.5" fill="#f6d4a1"/>
+    <path d="M19.5 27c7.9 2.1 17.1 2.1 25 0M32 29v8m-.3-4.5c-1 5.9-2.5 9.7-6.6 13m7.2-13c1 5.9 2.5 9.7 6.6 13" fill="none" stroke="url(#gold)" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="cs-user">
+    <rect x="16.5" y="20" width="31" height="24" rx="4.5" fill="url(#gold)"/>
+    <g fill="#64432e">
+      <circle cx="26" cy="29" r="3.7"/>
+      <path d="M20.5 38.5a5.5 5.5 0 0 1 11 0Z"/>
+    </g>
+    <path d="M35 28h8m-8 5h6m-6 5h8" fill="none" stroke="#64432e" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+  <g id="cs-actions">
+    <path d="M33.8 15.5 19.5 34h10l-2 13.5 16-20H33.2Z" fill="url(#fire)" stroke="#e69d58" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M17 25h6m17 14h6" fill="none" stroke="#e2ac73" stroke-width="1.7" stroke-linecap="round"/>
+  </g>
+  <g id="cs-applets">
+    <g fill="url(#gold)">
+      <rect x="18" y="19" width="12" height="12" rx="2.5"/>
+      <rect x="18" y="33" width="12" height="12" rx="2.5"/>
+      <rect x="32" y="33" width="12" height="12" rx="2.5"/>
+    </g>
+    <rect x="35" y="18" width="10.5" height="10.5" rx="2" fill="url(#sea)" transform="rotate(16 40.3 23.3)"/>
+  </g>
+  <g id="cs-backgrounds">
+    <rect x="16" y="21" width="32" height="24" rx="4" fill="#473029" stroke="url(#gold)" stroke-width="2"/>
+    <circle cx="38.5" cy="28.5" r="3" fill="#f6bf75"/>
+    <path d="m17.5 40 9-9.5 6.5 5.5 4-3 9.5 7v1.4a2.1 2.1 0 0 1-2.1 2.1H19.6a2.1 2.1 0 0 1-2.1-2.1Z" fill="url(#gold)"/>
+  </g>
+  <g id="preferences-system-network">
+    <path d="m24 40 8-16 8 16Zm0 0h-5m21 0h5" fill="none" stroke="url(#sea)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#ecc281">
+      <circle cx="32" cy="22" r="4.2"/><circle cx="23" cy="40" r="4.2"/><circle cx="41" cy="40" r="4.2"/>
+    </g>
+  </g>
+  <g id="blueman" fill="none" stroke="url(#sea)" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 24l18 16-8 7V17l8 7-18 16"/>
+  </g>
+  <g id="chatgpt">
+    <path d="M17 27c0-5 4-9 9-9h12c5 0 9 4 9 9v6c0 5-4 9-9 9h-4l-8 5v-5c-5 0-9-4-9-9Z" fill="url(#sea)"/>
+    <path d="M32 21.8c1.2 5.2 2.8 6.8 8 8-5.2 1.2-6.8 2.8-8 8-1.2-5.2-2.8-6.8-8-8 5.2-1.2 6.8-2.8 8-8Z" fill="#24413b"/>
+    <circle cx="39.5" cy="35.5" r="1.1" fill="#24413b"/>
+  </g>
+  <g id="org.gimp.GIMP">
+    <path d="M19 38c2.4-2.2 3.8-3.2 5-5.9 1.2-2.6 2.5-5.8 6.8-6.6 3.6-.7 5.7 2.2 5 5.5-.9 5.8-10.1 9.7-16.8 7Z" fill="url(#fire)"/>
+    <path d="M31 26.7 42.9 16c1.4-1.2 4 .8 2.7 2.4l-9.9 13.4Z" fill="url(#gold)" stroke="#4d2b23" stroke-width="1.3"/>
+    <path d="M22 43h20" stroke="#e7a56c" stroke-width="2.3" stroke-linecap="round"/>
+  </g>
+  <g id="org.inkscape.Inkscape">
+    <path d="M17 37 32 18l15 19-4.7 6H21.7Z" fill="url(#gold)"/>
+    <path d="m25 27 7-9 7.3 9.1-5.2-2.2-2.1 4.7-2-4.7Z" fill="#fff1ce"/>
+    <path d="M24 40h16" stroke="#65402e" stroke-width="1.9" stroke-linecap="round"/>
+  </g>
+  <g id="org.kde.spectacle" fill="none" stroke="url(#gold)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 26v-6h6m16 0h6v6m-28 12v6h6m16 0h6v-6"/>
+    <path d="M23 26h4l2-3h6l2 3h4v13H23Z" fill="#6d3d29"/>
+    <circle cx="32" cy="32" r="4.3" fill="#1e1715"/>
+  </g>
+  <g id="vlc">
+    <path d="M29 18h6l7 22H22Z" fill="url(#fire)"/>
+    <path d="M27.5 23h9l1.6 5h-12Zm-3.3 10h15.6l1.3 4H23Z" fill="#ffe7bc"/>
+    <path d="M21 39h22l4 5v1H17v-1Z" fill="url(#gold)" stroke="#6b3527" stroke-width="1.3" stroke-linejoin="round"/>
+  </g>
+  <g id="org.gnome.Calculator">
+    <rect x="21" y="17" width="22" height="29" rx="4" fill="url(#gold)"/>
+    <rect x="24.5" y="21" width="15" height="6.8" rx="1.6" fill="#342720"/>
+    <path d="M26 32h2m3 0h2m3 0h2m-12 4h2m3 0h2m3 0h2m-12 4h2m3 0h7" stroke="#4d3226" stroke-width="2.1" stroke-linecap="round"/>
+  </g>
+  <g id="org.gnome.Calendar">
+    <rect x="18" y="21" width="28" height="24" rx="4" fill="url(#gold)"/>
+    <path d="M18 29h28m-20-10v5m12-5v5m-14 10h2m5 0h2m5 0h2m-16 5h2m5 0h2m5 0h2" stroke="#5c3829" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <g id="org.gnome.SystemMonitor">
+    <rect x="16" y="21" width="32" height="22" rx="4" fill="#182623" stroke="url(#sea)" stroke-width="2.2"/>
+    <path d="M20 33h6l3-6 4 10 4-7 2 3h5" fill="none" stroke="#e9bd7d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="org.kde.kate">
+    <path d="M20 17h15l8 8v20a2 2 0 0 1-2 2H20a2 2 0 0 1-2-2V19a2 2 0 0 1 2-2Z" fill="url(#sea)"/>
+    <path d="M35 17v8h8m-16 6-4 3.5 4 3.5m10-7 4 3.5-4 3.5m-3-9-3.6 11" fill="none" stroke="#23423c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="discord">
+    <path d="M21 23c3.4-2.1 6.6-2.4 8.3-2.4l.8 1.7h3.8l.9-1.7c1.9 0 5.4.6 8.1 2.4 3 4.4 4.8 9 4.7 14.3-2.5 2.3-5.3 3.4-8.3 4.2l-2-3.1a17 17 0 0 1-10.6 0l-2 3.1c-3.2-.8-6-2-8.3-4.2-.1-5.3 1.7-9.9 4.6-14.3Z" fill="url(#stone)"/>
+    <g fill="#412c43"><ellipse cx="26.8" cy="32.6" rx="2.4" ry="2.8"/><ellipse cx="37.2" cy="32.6" rx="2.4" ry="2.8"/></g>
+  </g>
+  <g id="slack" fill="none" stroke-width="4.4" stroke-linecap="round">
+    <path d="M22 29h8m0-5v-.8" stroke="#f5c57c"/>
+    <path d="M34 22v8m5 0h.8" stroke="#91c9ad"/>
+    <path d="M42 34h-8m0 5v.8" stroke="#e8895c"/>
+    <path d="M29 42v-8m-5 0h-.8" stroke="#c6a5bf"/>
+  </g>
+  <g id="transmission">
+    <path d="M16 33h32v8a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3Z" fill="url(#gold)"/>
+    <path d="M32 17v17m-6-5 6 6 6-6" fill="none" stroke="#f4c584" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M23 39h8m7 0h3" fill="none" stroke="#693d2b" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g id="libreoffice-startcenter">
+    <path d="M21 17h14l8 8v19a2 2 0 0 1-2 2H21a2 2 0 0 1-2-2V19a2 2 0 0 1 2-2Z" fill="none" stroke="url(#sea)" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M35 17v8h8m-18 6h12m-12 5h12m-12 5h7" fill="none" stroke="#b9ceac" stroke-width="1.7" stroke-linecap="round"/>
+  </g>
+  <g id="gitkraken">
+    <path d="M32 17 47 32 32 47 17 32Z" fill="url(#fire)"/>
+    <path d="M28 24v16m0-13 8 8" fill="none" stroke="#472a23" stroke-width="2.5"/>
+    <g fill="#472a23"><circle cx="28" cy="24" r="2.7"/><circle cx="28" cy="40" r="2.7"/><circle cx="36" cy="35" r="2.7"/></g>
+  </g>
+  <g id="org.gnome.Software" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19.5 24h25l2 19a2 2 0 0 1-2 2h-25a2 2 0 0 1-2-2Z" fill="url(#gold)"/>
+    <path d="M27 27v-5a5 5 0 0 1 10 0v5" fill="none" stroke="#e8bc82" stroke-width="2.3"/>
+    <path d="M32 29v11m-5.5-5.5h11" fill="none" stroke="#67432e" stroke-width="2.1"/>
+  </g>
+  <g id="application-x-executable">
+    <path d="M32 15.5 46 23v16L32 47l-14-8V23Z" fill="url(#gold)"/>
+    <path d="m18 23 14 8v16l-14-8Z" fill="#a8623d"/>
+    <path d="m32 31 14-8v16l-14 8Z" fill="#d79157"/>
+    <path d="m22.5 33 3.5 2 2.5 5m7.5-4 5-2.7" fill="none" stroke="#523123" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g id="nix" fill="none" stroke="url(#gold)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M25 17l13 22h9m-1-15-13 22m14-11H21l-4-7m8 17 13-22-4-7M17 33l4-7h26m-9 19L25 23h-8"/>
+  </g>
+
+  <g id="folder"/>
+  <g id="user-home" fill="none" stroke="#62412d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m22.5 36 9.5-7.5 9.5 7.5M25.5 34v10h13V34m-8.5 10v-5h4v5"/>
+  </g>
+  <g id="folder-desktop" fill="none" stroke="#62412d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="22.5" y="30.5" width="19" height="11" rx="1.8"/>
+    <path d="M32 41.5v4m-4 0h8"/>
+  </g>
+  <g id="folder-download" fill="none" stroke="#62412d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 30v12m-5.5-5.5L32 42l5.5-5.5M24 46h16"/>
+  </g>
+  <g id="folder-documents" fill="none" stroke="#62412d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 29h8l4 4v13H26Zm8 0v4h4m-9 4h6m-6 4h6"/>
+  </g>
+  <g id="folder-pictures" fill="none" stroke="#62412d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="22" y="30" width="20" height="15" rx="2"/>
+    <path d="m23 42 6-6 4 4 3-3 5 5"/>
+    <circle cx="36.5" cy="34" r="1" fill="#62412d" stroke="none"/>
+  </g>
+  <g id="folder-videos" fill="none" stroke="#62412d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="22" y="30" width="20" height="15" rx="2"/>
+    <path d="m30 34 6 3.5-6 3.5Z" fill="#62412d"/>
+  </g>
+  <g id="folder-music" fill="none" stroke="#62412d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M29 42V32l10-2v10m-10-4 10-2"/>
+    <g fill="#62412d" stroke="none"><ellipse cx="26.4" cy="42.5" rx="3.5" ry="2.5"/><ellipse cx="36.4" cy="40.5" rx="3.5" ry="2.5"/></g>
+  </g>
+  <g id="folder-publicshare" fill="none" stroke="#62412d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="32" cy="31.5" r="2"/>
+    <circle cx="26.5" cy="42" r="2"/>
+    <circle cx="37.5" cy="42" r="2"/>
+    <path d="m31 33.5-3.5 6.5m5.5-6.5 3.5 6.5m-8 2h7"/>
+  </g>
+</svg>

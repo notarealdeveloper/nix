@@ -31,6 +31,17 @@ Apply the normal NixOS or Home Manager configuration to pick up edits. Sign
 out and back in for settings applied at desktop startup, including Plasma
 shortcuts and Conky.
 
+Pillar of Fire is the default interface and icon theme. Its palette and styles
+supply GTK 2–4 and the Cinnamon shell, including Binnamon. KDE and QDE use the
+palette with Breeze on Qt 6.
+Hyprland uses the GTK theme for applications and the palette for Waybar.
+Libadwaita applications use their own dark style. [Theme sources](<themes/Pillar of Fire>)
+
+The shared icon theme uses copper-rimmed circles for applications and sandstone
+folders. Numix Circle supplies additional icons. The icon theme is named
+Pillar of Fire in its metadata. Cinnamon's advanced icon chooser shows the
+directory name `PillarOfFire`. [Icon sources](icons/PillarOfFire)
+
 - Cinnamon and Binnamon use the final F9 screenshot bindings from the old dconf
   script. The `Super+E` and `Super+I` bindings switch input methods across
   desktops. Use `Alt+Shift+E` for the file manager and `Ctrl+Alt+B` for the terminal.

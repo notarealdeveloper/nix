@@ -1,0 +1,52 @@
+# Context, then SVG glyph ID and any additional desktop icon names.
+[apps]
+yhwh
+google-chrome chromium chromium-browser google-chrome-stable chrome
+firefox firefox-esr org.mozilla.firefox
+web-browser internet-web-browser
+com.mitchellh.ghostty ghostty
+utilities-terminal alacritty Alacritty org.alacritty.Alacritty foot org.codeberg.dnkl.foot kitty
+org.gnome.Terminal gnome-terminal
+org.kde.konsole konsole
+system-file-manager nemo org.Nemo org.nemo.Nemo dolphin org.kde.dolphin thunar Thunar org.xfce.thunar file-manager
+obsidian md.obsidian.Obsidian
+org.gnome.gedit gedit accessories-text-editor mousepad org.xfce.mousepad xed
+gvim vim neovim nvim
+vscode code code-oss com.visualstudio.code vscodium
+zed dev.zed.Zed
+preferences-desktop cinnamon-settings cs-themes preferences-system systemsettings org.kde.systemsettings xfce4-settings-manager
+cs-universal-access preferences-desktop-accessibility
+cs-user system-users preferences-desktop-user
+cs-actions cs-default-applications
+cs-applets cs-extensions cs-desklets cs-panel
+cs-backgrounds preferences-desktop-wallpaper
+preferences-system-network cs-network
+blueman preferences-system-bluetooth
+chatgpt
+org.gimp.GIMP gimp
+org.inkscape.Inkscape inkscape
+org.kde.spectacle spectacle gnome-screenshot org.gnome.Screenshot accessories-screenshot
+vlc org.videolan.VLC mpv io.mpv.Mpv
+org.gnome.Calculator gnome-calculator kcalc org.kde.kcalc galculator accessories-calculator
+org.gnome.Calendar gnome-calendar office-calendar cs-date-time
+org.gnome.SystemMonitor gnome-system-monitor org.kde.plasma-systemmonitor utilities-system-monitor
+org.kde.kate kate kwrite org.kde.kwrite
+discord com.discordapp.Discord
+slack com.slack.Slack
+transmission org.transmissionbt.Transmission transmission-gtk
+libreoffice-startcenter libreoffice libreoffice-writer libreoffice-calc libreoffice-impress
+gitkraken github-desktop
+org.gnome.Software gnome-software mintinstall org.kde.discover system-software-install
+application-x-executable application-default-icon applications-other
+nix distributor-logo-nixos nixos
+
+[places]
+folder inode-directory folder-generic directory-x-normal
+user-home folder-home
+folder-desktop user-desktop
+folder-download folder-downloads
+folder-documents folder-document
+folder-pictures folder-images
+folder-videos folder-video
+folder-music
+folder-publicshare folder-remote folder-network

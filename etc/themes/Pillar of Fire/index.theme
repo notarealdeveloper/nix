@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Pillar of Fire
+Comment=Charcoal, copper and firelight for the Cinnamon desktop
+
+[X-GNOME-Metatheme]
+GtkTheme=Pillar of Fire
+IconTheme=PillarOfFire

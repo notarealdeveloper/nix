@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="back" x2="0" y2="1">
+      <stop stop-color="#ae613a"/>
+      <stop offset="1" stop-color="#683923"/>
+    </linearGradient>
+    <linearGradient id="sand" x2=".22" y2="1">
+      <stop stop-color="#f4c584"/>
+      <stop offset=".55" stop-color="#d99a59"/>
+      <stop offset="1" stop-color="#b3673e"/>
+    </linearGradient>
+  </defs>
+  <path d="M11 16h13l5 5h24a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5V21a5 5 0 0 1 5-5Z" fill="#1f1513" opacity=".75"/>
+  <path d="M11 13h13l5 5h24a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5V18a5 5 0 0 1 5-5Z" fill="url(#back)"/>
+  <path d="M6 27a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4v20a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5Z" fill="url(#sand)" stroke="#8b5033"/>
+  <path d="M9 28h46" fill="none" stroke="#ffe0a1" opacity=".63" stroke-linecap="round"/>
+  <path d="M10 45c7-2 12-2 19 1s13 2 25-2m-43 4c6-1.5 12-.5 17 1s13 2 25-1.5" fill="none" stroke="#69432e" opacity=".23" stroke-linecap="round"/>
+</svg>

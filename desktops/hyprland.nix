@@ -10,6 +10,7 @@ let
   home = { config, lib, options, pkgs, ... }:
     let
       defaults = import ./defaults.nix { inherit lib; };
+      theme = import ./appearance.nix { inherit pkgs; };
       apps = appsFor defaults;
       files = defaults.fileManager;
       panel = defaults.panelSettings;
@@ -150,11 +151,24 @@ let
           tooltip-format = apps.${name}.name;
           on-click-release = launch apps.${name};
         }));
+      panelColors = if theme.pillarInterface then {
+        background = theme.palette.window;
+        foreground = theme.palette.parchment;
+        border = theme.palette.copper;
+        hover = theme.palette.copper;
+        accent = theme.palette.gold;
+      } else {
+        background = "rgba(33, 27, 32, 0.96)";
+        foreground = "#eee3d8";
+        border = "#8d5c4a";
+        hover = "#4a3335";
+        accent = "#ffcc96";
+      };
       panelStyle = pkgs.writeText "hyprland-waybar.css" ''
         window#waybar {
-          background: rgba(33, 27, 32, 0.96);
-          color: #eee3d8;
-          border-top: 1px solid #8d5c4a;
+          background: ${panelColors.background};
+          color: ${panelColors.foreground};
+          border-top: 1px solid ${panelColors.border};
           font-family: Sans;
           font-size: 12px;
         }
@@ -164,12 +178,12 @@ let
           border-radius: 6px;
         }
         .modules-left .module:hover, #workspaces button.active {
-          background: #4a3335;
-          color: #ffcc96;
+          background: ${panelColors.hover};
+          color: ${panelColors.accent};
         }
         #custom-menu { margin-left: 4px; }
         #workspaces button {
-          color: #eee3d8;
+          color: ${panelColors.foreground};
           padding: 0 5px;
         }
         #clock { margin-right: 4px; }

@@ -147,6 +147,12 @@ let
   ) 1 workspaceNumbers;
   fileManager = defaults.fileManager;
   appearance = defaults.appearance;
+  theme = import ./appearance.nix { inherit pkgs; };
+  gtkSettings = {
+    gtk-theme-name = theme.gtk.name;
+    gtk-icon-theme-name = theme.icons.name;
+    gtk-application-prefer-dark-theme = theme.pillarInterface;
+  };
   qtFont = value:
     let
       parts = builtins.match "(.+) ([0-9]+([.][0-9]+)?)" value;
@@ -168,11 +174,15 @@ let
       } // lib.optionalAttrs (appearance ? monospace-font) {
         fixed = qtFont appearance.monospace-font;
       };
-      Icons = lib.optionalAttrs (appearance ? icon-theme) { Theme = appearance.icon-theme; };
+      Icons = lib.optionalAttrs (appearance ? icon-theme) { Theme = theme.icons.name; };
       WM = lib.optionalAttrs (appearance ? titlebar-font) { activeFont = qtFont appearance.titlebar-font; };
       RecentDocuments = lib.optionalAttrs (defaults.privacy ? remember-recent-files) {
         UseRecent = defaults.privacy.remember-recent-files;
       };
+    };
+    "gtk-3.0/settings.ini".Settings = gtkSettings;
+    "gtk-4.0/settings.ini".Settings = gtkSettings // {
+      gtk-interface-color-scheme = if theme.pillarInterface then "dark" else "default";
     };
     kcminputrc = {
       Mouse = lib.optionalAttrs (appearance ? cursor-theme) { cursorTheme = appearance.cursor-theme; };
@@ -307,7 +317,7 @@ let
   '';
   configureSession = pkgs.writeShellScript "wnix-plasma-configure-session" ''
     set -eu
-    ${pkgs.coreutils}/bin/mkdir -p "$XDG_CONFIG_HOME"
+    ${pkgs.coreutils}/bin/mkdir -p "$XDG_CONFIG_HOME"/gtk-{3,4}.0
     ${pkgs.python3}/bin/python3 ${installShortcuts} ${shortcutConfig}
     ${lib.concatStrings (lib.mapAttrsToList (file: writeSettings "$XDG_CONFIG_HOME/${file}") xdgConfig)}
     ${lib.optionalString (fileManager != {}) ''
@@ -395,9 +405,16 @@ let
     }
   '';
 
-  colorScheme = "PillarOfFire";
+  colorScheme = theme.id;
+  rgb = color: lib.concatMapStringsSep "," (index:
+    toString (lib.fromHexString (builtins.substring index 2 color))
+  ) [ 1 3 5 ];
   applyDefaults = pkgs.writeShellScript "wnix-plasma-defaults" ''
     set -eu
+    ${lib.optionalString theme.pillarInterface ''
+      ${workspace}/bin/plasma-apply-colorscheme ${colorScheme} || \
+        printf '%s\n' 'Applying the Plasma color scheme failed' >&2
+    ''}
     marker="$XDG_CONFIG_HOME/.wnix-plasma-defaults"
     if [ -f "$marker" ] && [ "$(${pkgs.coreutils}/bin/cat "$marker")" = ${panelLayout} ]; then
       exit 0
@@ -409,7 +426,6 @@ let
       if result=$(${pkgs.glib.bin}/bin/gdbus call --session --timeout 3 \
         --dest org.kde.plasmashell --object-path /PlasmaShell \
         --method org.kde.PlasmaShell.evaluateScript "$script" 2>&1); then
-        ${workspace}/bin/plasma-apply-colorscheme ${colorScheme}
         printf '%s\n' ${panelLayout} > "$marker"
         exit 0
       fi
@@ -429,17 +445,17 @@ pkgs.runCommand "wnix-plasma-desktop-defaults" {
 
   # Retain Breeze Dark's semantic colors and give surfaces and accents a warm palette.
   sed -e '/^Name\[/d' \
-      -e 's/^Name=Breeze Dark$/Name=Pillar of Fire/' \
+      -e 's/^Name=Breeze Dark$/Name=${theme.name}/' \
       -e 's/^ColorScheme=BreezeDark$/ColorScheme=${colorScheme}/' \
-      -e 's/^BackgroundNormal=61,174,233$/BackgroundNormal=127,66,31/' \
-      -e 's/61,174,233/239,177,94/g' \
-      -e 's/29,153,243/242,181,111/g' \
-      -e 's/30,87,116/86,53,35/g' \
-      -e 's/41,44,48/45,36,33/g' \
-      -e 's/32,35,38/35,28,26/g' \
-      -e 's/20,22,24/25,21,20/g' \
-      -e 's/39,44,49/57,40,33/g' \
-      -e 's/32,36,40/38,30,28/g' \
+      -e 's/^BackgroundNormal=61,174,233$/BackgroundNormal=${rgb theme.palette.ember}/' \
+      -e 's/61,174,233/${rgb theme.palette.gold}/g' \
+      -e 's/29,153,243/${rgb theme.palette.link}/g' \
+      -e 's/30,87,116/${rgb theme.palette.copper}/g' \
+      -e 's/41,44,48/${rgb theme.palette.raised}/g' \
+      -e 's/32,35,38/${rgb theme.palette.window}/g' \
+      -e 's/20,22,24/${rgb theme.palette.ash}/g' \
+      -e 's/39,44,49/${rgb theme.palette.title}/g' \
+      -e 's/32,36,40/${rgb theme.palette.inactive}/g' \
       ${plasmaPkgs.kdePackages.breeze}/share/color-schemes/BreezeDark.colors \
       > "$out/share/color-schemes/${colorScheme}.colors"
 

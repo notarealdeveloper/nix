@@ -100,7 +100,6 @@ in
     defaultSession = "binnamon-session";
   };
 
-  environment.systemPackages = [ pkgs.mint-themes pkgs.numix-icon-theme-circle ];
   programs.dconf.profiles.user.databases = [
     { settings = desktop.dconf; }
   ];

@@ -21,6 +21,7 @@ let
 
   link = config.lib.file.mkOutOfStoreSymlink;
   desktopDefaults = import ../desktops/defaults.nix { inherit lib; };
+  appearance = import ../desktops/appearance.nix { inherit pkgs; };
   cinnamon = import ../desktops/cinnamon.nix { inherit pkgs; };
   conky = import ../desktops/conky.nix { inherit lib pkgs; };
   yhwhKeys = import ../desktops/yhwh-keys.nix { inherit lib pkgs; };
@@ -110,16 +111,15 @@ in {
   ] ++ lib.optionals desktop [
     dconf
     inotify-tools
-    mint-themes
-    numix-icon-theme-circle
   ];
 
   # Desktop theming (conditional)
   gtk = lib.mkIf desktop {
     enable = true;
-    theme = { name = desktopDefaults.appearance.interface-theme; package = pkgs.mint-themes; };
-    iconTheme = { name = desktopDefaults.appearance.icon-theme; package = pkgs.numix-icon-theme-circle; };
-    gtk4.theme = null;
+    theme = appearance.gtk;
+    iconTheme = appearance.icons;
+    colorScheme = if appearance.pillarInterface then "dark" else null;
+    gtk4.theme = if appearance.pillarInterface then { inherit (appearance.gtk) name; } else null;
   };
   dconf.settings = lib.mkIf desktop cinnamon.dconf;
 
@@ -264,7 +264,7 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
         Name=ChatGPT
         Comment=ChatGPT by OpenAI
         Exec=${lib.getExe pkgs.llm-agents.chatgpt} %U
-        Icon=${pkgs.llm-agents.chatgpt}/share/pixmaps/chatgpt.png
+        Icon=${if appearance.icons.name == appearance.id then "chatgpt" else "${pkgs.llm-agents.chatgpt}/share/pixmaps/chatgpt.png"}
         Type=Application
         Terminal=false
         StartupNotify=true
@@ -276,7 +276,7 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
         Categories=Office
         Comment=Knowledge base
         Exec=obsidian %u
-        Icon=/home/jason/.local/share/icons/Numix-Circle/scalable/apps/obsidian.png
+        Icon=${if appearance.icons.name == appearance.id then "obsidian" else "${config.home.homeDirectory}/.local/share/icons/Numix-Circle/scalable/apps/obsidian.png"}
         MimeType=x-scheme-handler/obsidian
         Name=Obsidian
         StartupWMClass=md.obsidian.Obsidian

@@ -3,6 +3,7 @@
 let
   defaults = import ./defaults.nix { inherit lib; };
   inherit (defaults) apps appSettings;
+  appearance = import ./appearance.nix { inherit pkgs; };
   conky = import ./conky.nix { inherit lib pkgs; };
   relativeDirectories = lib.mapAttrs (_: path:
     if path == "." then "" else lib.removePrefix "./" path
@@ -31,6 +32,7 @@ let
 in
 {
   environment.systemPackages = selectedPackages ++ [ (pkgs.callPackage ./yhwh.nix { }) ]
+    ++ appearance.packages
     ++ lib.optional conky.enable conky.package;
 
   environment.sessionVariables = defaults.sessionVariables;

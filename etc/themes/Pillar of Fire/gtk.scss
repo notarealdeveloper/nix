@@ -1,0 +1,34 @@
+/* Firelight along the active header and keyboard focus. */
+headerbar:not(.selection-mode), .titlebar:not(headerbar):not(.selection-mode) {
+  background-image: linear-gradient(to bottom, $pillar-title, $pillar-raised);
+  box-shadow: inset 0 1px transparentize($pillar-gold, 0.65);
+
+  &:backdrop {
+    background-image: none;
+    background-color: $pillar-inactive;
+    box-shadow: none;
+  }
+}
+
+@if $gtk-major == 3 {
+  entry:focus { border-color: $pillar-gold; }
+  button:focus { outline-color: $pillar-gold; }
+} @else {
+  entry:focus-within { border-color: $pillar-gold; }
+  button:focus-visible { outline-color: $pillar-gold; }
+}
+
+button.suggested-action {
+  color: $pillar-parchment;
+  background-color: $pillar-ember;
+  border-color: mix($pillar-gold, $pillar-ember, 42%);
+
+  &:hover { background-color: mix($pillar-gold, $pillar-ember, 13%); }
+  &:active { background-color: $pillar-copper; }
+  &:disabled { opacity: 0.55; }
+}
+
+progressbar > trough > progress, scale > trough > highlight {
+  background-color: $pillar-gold;
+  border-color: $pillar-ember;
+}
