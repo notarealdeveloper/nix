@@ -151,7 +151,7 @@ let
   gtkSettings = {
     gtk-theme-name = theme.gtk.name;
     gtk-icon-theme-name = theme.icons.name;
-    gtk-application-prefer-dark-theme = theme.pillarInterface;
+    gtk-application-prefer-dark-theme = false;
   };
   qtFont = value:
     let
@@ -182,7 +182,7 @@ let
     };
     "gtk-3.0/settings.ini".Settings = gtkSettings;
     "gtk-4.0/settings.ini".Settings = gtkSettings // {
-      gtk-interface-color-scheme = if theme.pillarInterface then "dark" else "default";
+      gtk-interface-color-scheme = "default";
     };
     kcminputrc = {
       Mouse = lib.optionalAttrs (appearance ? cursor-theme) { cursorTheme = appearance.cursor-theme; };

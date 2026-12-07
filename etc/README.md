@@ -37,7 +37,8 @@ Pillar of Fire is the default interface theme. Its palette and styles
 supply GTK 2–4 and the Cinnamon shell, including Binnamon. KDE and QDE use the
 palette with Breeze on Qt 6.
 Hyprland uses the GTK theme for applications and the palette for Waybar.
-Libadwaita applications use their own dark style. [Theme sources](<themes/Pillar of Fire>)
+Cinnamon lists Pillar of Fire as Mixed, and gedit's Classic scheme uses a light
+editing area. [Theme sources](<themes/Pillar of Fire>)
 
 Numix Circle is the current default icon theme. The Pillar of Fire icon theme
 uses copper-rimmed circles for applications and sandstone folders, with Numix

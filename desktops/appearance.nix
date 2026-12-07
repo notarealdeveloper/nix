@@ -94,7 +94,7 @@ let
     install -Dm644 ${pkgs.writeText "pillar-of-fire.styles" (builtins.toJSON {
       styles = [{
         inherit name;
-        dark = [{
+        mixed = [{
           inherit name;
           gtk = name;
           cinnamon = name;

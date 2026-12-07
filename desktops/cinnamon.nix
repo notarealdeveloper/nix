@@ -213,7 +213,7 @@ let
       document-font-name = defaults.appearance.document-font;
       monospace-font-name = defaults.appearance.monospace-font;
     } // lib.optionalAttrs appearance.pillarInterface {
-      color-scheme = "prefer-dark";
+      color-scheme = "default";
     };
     "org/gnome/desktop/privacy" = privacy;
     "org/gnome/desktop/wm/preferences" = {
@@ -255,9 +255,11 @@ let
       sidebar-bookmark-breakpoint = gvariant.mkInt32 file.sidebar-bookmark-breakpoint;
       start-with-sidebar = file.sidebar;
     };
+  } // lib.optionalAttrs (defaults.editor.color-scheme == "classic") {
+    "org/gnome/gedit/preferences/ui".theme-variant = "light";
   } // lib.optionalAttrs appearance.pillarInterface {
     "org/cinnamon/theme".name = appearance.gtk.name;
-    "org/x/apps/portal".color-scheme = "prefer-dark";
+    "org/x/apps/portal".color-scheme = "default";
   } // bindingSettings;
 
   gnomeTerminalIni = pkgs.writeText "gnome-terminal-preferences.ini" (lib.generators.toDconfINI {

@@ -118,7 +118,6 @@ in {
     enable = true;
     theme = appearance.gtk;
     iconTheme = appearance.icons;
-    colorScheme = if appearance.pillarInterface then "dark" else null;
     gtk4.theme = if appearance.pillarInterface then { inherit (appearance.gtk) name; } else null;
   };
   dconf.settings = lib.mkIf desktop cinnamon.dconf;
