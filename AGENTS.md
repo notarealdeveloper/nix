@@ -6,9 +6,12 @@ explicit default branch name. Use master as the base branch for pull requests.
 
 Treat `etc/*` as OS- and desktop-environment-independent user preferences.
 Compile them into native Nix and Home Manager configuration for every relevant
-OS and desktop session in this repo. Keep desktop IDs, schema keys, widget IDs,
-and other implementation details in the adapters. When a desktop lacks an
-equivalent, use its closest reasonable behavior and record the difference in
+OS and desktop session in this repo. Leave settings absent from `etc/*` to each
+desktop and preserve its existing shortcuts and defaults. Keep a shortcut that
+belongs to one desktop in that desktop's adapter unless the user asks to share
+it. Keep desktop IDs, schema keys, widget IDs, and other implementation details
+in the adapters. When a desktop lacks an equivalent, use its closest reasonable
+behavior and record the difference in
 [etc/README.md](etc/README.md).
 
 Add only intentional preferences, such as ones set in a setup script, Nix

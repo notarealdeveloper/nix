@@ -3,6 +3,8 @@
 These files are the OS- and desktop-independent source for intentional
 preferences. Nix compiles them into native settings for Cinnamon, Binnamon,
 KDE Plasma, QDE, and Hyprland. The adapters live under [desktops](../desktops).
+Each desktop keeps its existing settings and shortcuts where these files leave
+them unspecified.
 Keep native schema and widget IDs in those adapters. The original setup scripts
 are preserved under [reference/setup](../reference/setup).
 

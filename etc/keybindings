@@ -56,7 +56,6 @@ Ctrl+Alt+Q = restart-desktop
 Ctrl+Alt+W = restart-file-manager
 
 Super+Space = application-menu
-Super+Q = close-window
 Super+F = fullscreen-window
 Super+V = float-window
 Super+Shift+Q = exit-session

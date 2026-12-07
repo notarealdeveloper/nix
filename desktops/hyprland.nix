@@ -224,6 +224,11 @@ let
         restart-system-monitor = shellDispatcher "${pkgs.systemd}/bin/systemctl --user restart hyprland-conky.service";
       } // lib.genAttrs' [ "left" "right" "up" "down" ] (direction:
         lib.nameValuePair "focus-${direction}" ''hl.dsp.focus({ direction = "${direction}" })'');
+      closeWindowDefault = lib.optional (
+        !builtins.elem "close-window" defaults.disabledBindings
+        && !lib.any (binding: binding.action == "close-window" || lib.toUpper binding.chord == "SUPER+Q")
+          defaults.bindings
+      ) { action = "close-window"; modifiers = [ "Super" ]; key = "Q"; };
       renderBinding = binding:
         let
           inherit (binding) action;
@@ -361,7 +366,7 @@ let
             end
           end
 
-          ${lib.concatMapStrings renderBinding defaults.bindings}
+          ${lib.concatMapStrings renderBinding (defaults.bindings ++ closeWindowDefault)}
           hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
           hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
