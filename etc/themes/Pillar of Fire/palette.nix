@@ -1,9 +1,9 @@
 {
-  ash = "#191514";
-  window = "#231c1a";
-  inactive = "#261e1c";
-  raised = "#2d2421";
-  title = "#392821";
+  ash = "#221e1c";
+  window = "#2b2422";
+  inactive = "#2d2522";
+  raised = "#332a27";
+  title = "#372b26";
   copper = "#563523";
   ember = "#7f421f";
   gold = "#efb15e";

@@ -31,14 +31,15 @@ Apply the normal NixOS or Home Manager configuration to pick up edits. Sign
 out and back in for settings applied at desktop startup, including Plasma
 shortcuts and Conky.
 
-Pillar of Fire is the default interface and icon theme. Its palette and styles
+Pillar of Fire is the default interface theme. Its palette and styles
 supply GTK 2–4 and the Cinnamon shell, including Binnamon. KDE and QDE use the
 palette with Breeze on Qt 6.
 Hyprland uses the GTK theme for applications and the palette for Waybar.
 Libadwaita applications use their own dark style. [Theme sources](<themes/Pillar of Fire>)
 
-The shared icon theme uses copper-rimmed circles for applications and sandstone
-folders. Numix Circle supplies additional icons. The icon theme is named
+Numix Circle is the current default icon theme. The Pillar of Fire icon theme
+uses copper-rimmed circles for applications and sandstone folders, with Numix
+Circle supplying additional icons. The icon theme is named
 Pillar of Fire in its metadata. Cinnamon's advanced icon chooser shows the
 directory name `PillarOfFire`. [Icon sources](icons/PillarOfFire)
 

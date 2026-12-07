@@ -1,12 +1,13 @@
-/* Firelight along the active header and keyboard focus. */
+/* Solid header surfaces with a copper divider. */
 headerbar:not(.selection-mode), .titlebar:not(headerbar):not(.selection-mode) {
-  background-image: linear-gradient(to bottom, $pillar-title, $pillar-raised);
-  box-shadow: inset 0 1px transparentize($pillar-gold, 0.65);
+  background-image: none;
+  background-color: $pillar-title;
+  border-bottom-color: $pillar-copper;
+  box-shadow: none;
 
   &:backdrop {
-    background-image: none;
     background-color: $pillar-inactive;
-    box-shadow: none;
+    border-bottom-color: $pillar-ash;
   }
 }
 

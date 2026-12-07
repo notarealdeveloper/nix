@@ -13,6 +13,7 @@ let
   palette = import (source + "/palette.nix");
   pillarInterface = defaults.appearance.interface-theme == name;
   pillarIcons = defaults.appearance.icon-theme == name;
+  iconThemeName = if pillarIcons then id else defaults.appearance.icon-theme;
 
   replacements = colors: lib.concatStringsSep " \\\n      " (lib.mapAttrsToList (old: new:
     "--replace-fail ${lib.escapeShellArg old} ${lib.escapeShellArg new}"
@@ -26,7 +27,8 @@ let
   } ''
     theme="$out/share/themes/${name}"
     mkdir -p "$theme"
-    cp ${source}/index.theme "$theme/index.theme"
+    substitute ${source}/index.theme "$theme/index.theme" --replace-fail \
+      ${lib.escapeShellArg "IconTheme=${id}"} ${lib.escapeShellArg "IconTheme=${iconThemeName}"}
 
     # Keep Mint-Y's widget and app-specific rules, and compile its dark variant
     # with the Pillar of Fire palette before adding the header and focus styling.
@@ -96,7 +98,7 @@ let
           inherit name;
           gtk = name;
           cinnamon = name;
-          icons = id;
+          icons = iconThemeName;
           cursor = defaults.appearance.cursor-theme;
           color = palette.gold;
           color2 = palette.ember;
@@ -132,7 +134,7 @@ in
     package = if pillarInterface then gtkPackage else pkgs.mint-themes;
   };
   icons = {
-    name = if pillarIcons then id else defaults.appearance.icon-theme;
+    name = iconThemeName;
     package = if pillarIcons then iconPackage else pkgs.numix-icon-theme-circle;
   };
 }

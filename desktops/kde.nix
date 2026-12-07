@@ -409,11 +409,45 @@ let
   rgb = color: lib.concatMapStringsSep "," (index:
     toString (lib.fromHexString (builtins.substring index 2 color))
   ) [ 1 3 5 ];
+  colorSchemeFile = pkgs.runCommand "${colorScheme}.colors" { } ''
+    # Retain Breeze Dark's semantic colors and match the toolbar and titlebar fills.
+    sed -e '/^Name\[/d' \
+        -e 's/^Name=Breeze Dark$/Name=${theme.name}/' \
+        -e 's/^ColorScheme=BreezeDark$/ColorScheme=${colorScheme}/' \
+        -e 's/^BackgroundNormal=61,174,233$/BackgroundNormal=${rgb theme.palette.ember}/' \
+        -e 's/61,174,233/${rgb theme.palette.gold}/g' \
+        -e 's/29,153,243/${rgb theme.palette.link}/g' \
+        -e 's/30,87,116/${rgb theme.palette.copper}/g' \
+        -e 's/41,44,48/${rgb theme.palette.raised}/g' \
+        -e 's/32,35,38/${rgb theme.palette.window}/g' \
+        -e 's/20,22,24/${rgb theme.palette.ash}/g' \
+        -e 's/29,31,34/${rgb theme.palette.window}/g' \
+        -e 's/39,44,49/${rgb theme.palette.title}/g' \
+        -e 's/32,36,40/${rgb theme.palette.inactive}/g' \
+        -e '/^\[Colors:Header\]$/,/^$/s/^BackgroundNormal=.*/BackgroundNormal=${rgb theme.palette.title}/' \
+        -e '/^\[Colors:Header\]\[Inactive\]$/,/^$/s/^BackgroundNormal=.*/BackgroundNormal=${rgb theme.palette.inactive}/' \
+        ${plasmaPkgs.kdePackages.breeze}/share/color-schemes/BreezeDark.colors > "$out"
+  '';
   applyDefaults = pkgs.writeShellScript "wnix-plasma-defaults" ''
     set -eu
     ${lib.optionalString theme.pillarInterface ''
-      ${workspace}/bin/plasma-apply-colorscheme ${colorScheme} || \
-        printf '%s\n' 'Applying the Plasma color scheme failed' >&2
+      palette_marker="$XDG_CONFIG_HOME/.wnix-plasma-colors"
+      current_scheme=$(${plasmaPkgs.kdePackages.kconfig}/bin/kreadconfig6 --file kdeglobals --group General --key ColorScheme)
+      if [ "$current_scheme" != ${colorScheme} ] || [ ! -f "$palette_marker" ] \
+        || [ "$(${pkgs.coreutils}/bin/cat "$palette_marker")" != ${colorSchemeFile} ]; then
+        # Plasma skips applying a scheme when its name already matches, even if the file changed.
+        if [ "$current_scheme" = ${colorScheme} ]; then
+          ${plasmaPkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file kdeglobals --group General --key ColorScheme --delete
+        fi
+        if ${workspace}/bin/plasma-apply-colorscheme ${colorScheme}; then
+          printf '%s\n' ${colorSchemeFile} > "$palette_marker"
+        else
+          if [ "$current_scheme" = ${colorScheme} ]; then
+            ${plasmaPkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file kdeglobals --group General --key ColorScheme "$current_scheme"
+          fi
+          printf '%s\n' 'Applying the Plasma color scheme failed' >&2
+        fi
+      fi
     ''}
     marker="$XDG_CONFIG_HOME/.wnix-plasma-defaults"
     if [ -f "$marker" ] && [ "$(${pkgs.coreutils}/bin/cat "$marker")" = ${panelLayout} ]; then
@@ -443,21 +477,7 @@ pkgs.runCommand "wnix-plasma-desktop-defaults" {
     cp ${entry} "$out/share/kglobalaccel/${entry.name}"
   '') desktopFiles}
 
-  # Retain Breeze Dark's semantic colors and give surfaces and accents a warm palette.
-  sed -e '/^Name\[/d' \
-      -e 's/^Name=Breeze Dark$/Name=${theme.name}/' \
-      -e 's/^ColorScheme=BreezeDark$/ColorScheme=${colorScheme}/' \
-      -e 's/^BackgroundNormal=61,174,233$/BackgroundNormal=${rgb theme.palette.ember}/' \
-      -e 's/61,174,233/${rgb theme.palette.gold}/g' \
-      -e 's/29,153,243/${rgb theme.palette.link}/g' \
-      -e 's/30,87,116/${rgb theme.palette.copper}/g' \
-      -e 's/41,44,48/${rgb theme.palette.raised}/g' \
-      -e 's/32,35,38/${rgb theme.palette.window}/g' \
-      -e 's/20,22,24/${rgb theme.palette.ash}/g' \
-      -e 's/39,44,49/${rgb theme.palette.title}/g' \
-      -e 's/32,36,40/${rgb theme.palette.inactive}/g' \
-      ${plasmaPkgs.kdePackages.breeze}/share/color-schemes/BreezeDark.colors \
-      > "$out/share/color-schemes/${colorScheme}.colors"
+  ln -s ${colorSchemeFile} "$out/share/color-schemes/${colorScheme}.colors"
 
   cat > "$out/autostart/wnix-plasma-defaults.desktop" <<'EOF'
   [Desktop Entry]

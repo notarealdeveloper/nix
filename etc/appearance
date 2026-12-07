@@ -1,9 +1,9 @@
-wallpaper = etc/wallpapers/sinai.png
+wallpaper = etc/wallpapers/20261206-make-the-website-v3.png
 interface-font = Noto Sans 10
 document-font = Noto Sans 10
 monospace-font = Noto Sans Mono 10
 titlebar-font = Noto Sans Bold 10
 interface-theme = Pillar of Fire
-icon-theme = Pillar of Fire
+icon-theme = Numix-Circle
 cursor-theme = Bibata-Modern-Classic
 button-icons = true

@@ -3,13 +3,9 @@
 }
 
 .panel-top, .panel-bottom, .panel-left, .panel-right {
-  background-color: $pillar-ash;
-  background-gradient-start: $pillar-title;
-  background-gradient-end: $pillar-ash;
+  background-color: mix($pillar-title, $pillar-ash, 55%);
 }
 
-.panel-top, .panel-bottom { background-gradient-direction: vertical; }
-.panel-left, .panel-right { background-gradient-direction: horizontal; }
 .panel-top { box-shadow: 0 1px $pillar-copper; }
 .panel-bottom { box-shadow: 0 -1px $pillar-copper; }
 .panel-left { box-shadow: 1px 0 $pillar-copper; }
