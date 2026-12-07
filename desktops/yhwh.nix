@@ -2,7 +2,7 @@
 , makeDesktopItem, nodejs, electron }:
 
 let
-  inherit ((import ./defaults.nix).apps.yhwh) command desktopId icon name;
+  inherit ((import ./defaults.nix { inherit lib; }).apps.yhwh) command desktopId icon name;
 in
 buildNpmPackage (finalAttrs: {
   pname = "yhwh-desktop";
@@ -28,6 +28,12 @@ buildNpmPackage (finalAttrs: {
     PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
     npm_config_build_from_source = "true";
   };
+
+  # Electron falls back to ~/Videos when XDG Videos is set to home.
+  postPatch = ''
+    substituteInPlace src/yhwh-default/app/screen-recorder.cjs \
+      --replace-fail "app.getPath('videos')" "(process.env.yhwh_recordings_directory || app.getPath('home'))"
+  '';
 
   buildPhase = ''
     runHook preBuild

@@ -27,11 +27,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixos-wsl = {
-      url = "github:nix-community/NixOS-WSL";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     nix-on-droid = {
       url = "github:nix-community/nix-on-droid/release-24.05";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -44,7 +39,7 @@
 
   };
 
-  outputs = { self, nixpkgs, nixpkgs-kde-x11, binnamon, llm-agents, home-manager, nixos-wsl, nix-on-droid, aws-cvpn-client, ... }:
+  outputs = { self, nixpkgs, nixpkgs-kde-x11, binnamon, llm-agents, home-manager, nix-on-droid, aws-cvpn-client, ... }:
 
   let
 
@@ -96,8 +91,7 @@
                 wants = [ "network-online.target" ];
                 after = [ "network-online.target" ];
                 # The default login shell sources our personal .profile, whose
-                # X commands fail before login. Load only the system environment;
-                # setupDconf supplies its own D-Bus session during activation.
+                # X commands fail before login. Load only the system environment.
                 serviceConfig.ExecStart = lib.mkForce (toString (pkgs.writeShellScript "activate-jason-home" ''
                   . /etc/profile
                   exec ${config.home-manager.users.jason.home.activationPackage}/activate --driver-version ${if config.home-manager.enableLegacyProfileManagement then "0" else "1"}
@@ -110,8 +104,6 @@
               };
             })
             ./desktops/common.nix
-          ] ++ nixpkgs.lib.optionals stageOne [
-            { environment.systemPackages = [ pkgs.ghostty pkgs.obsidian ]; }
           ] ++ nixpkgs.lib.optionals (!stageOne) [
             hyprland.system
             (import ./os/binnamon.nix { src = binnamon; })
@@ -129,20 +121,7 @@
 
   in {
 
-    nixosConfigurations = laptopConfigurations // {
-
-      gates = nixpkgs.lib.nixosSystem {
-        inherit system pkgs;
-        modules = [
-          nixos-wsl.nixosModules.wsl
-          ./os/windows-nixos.nix
-          ./configuration.nix
-          { networking.hostName = "gates"; }
-          home-manager.nixosModules.home-manager
-        ];
-      };
-
-    };
+    nixosConfigurations = laptopConfigurations;
 
     homeConfigurations = {
 
@@ -156,12 +135,6 @@
         inherit pkgs;
         modules = jasonHomeModules ++ [ hyprland.home ];
         extraSpecialArgs = { inherit pkgs; desktop = true; private = true; };
-      };
-
-      gates = home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
-        modules = jasonHomeModules;
-        extraSpecialArgs = { inherit pkgs; desktop = false; private = true; };
       };
 
       localhost = home-manager.lib.homeManagerConfiguration {

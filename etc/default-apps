@@ -1,0 +1,6 @@
+browser = chrome
+terminal = ghostty
+terminal-fallback = gnome-terminal
+file-manager = native
+editor = vim
+graphical-editor = gedit

@@ -1,0 +1,11 @@
+font = Noto Sans Mono 14
+columns = 80
+profile-name = Default
+audible-bell = false
+theme-colors = true
+background = rgb(34,34,34)
+foreground = rgb(255,255,255)
+bold-uses-foreground = true
+bold-is-bright = true
+cursor-blinks = false
+cursor-shape = ibeam

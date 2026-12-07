@@ -1,0 +1,6 @@
+caps-lock = escape
+compose-key = right-alt
+natural-scroll = false
+tap-to-click = true
+repeat-delay = 500
+repeat-interval = 30

@@ -1,0 +1,2 @@
+format = %a, %b %e, %-I:%M %p
+show-seconds = false

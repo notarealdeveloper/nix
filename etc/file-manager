@@ -1,0 +1,15 @@
+view = list
+list-zoom = small
+expand-folders = true
+open-executable-text = display
+full-path-titles = true
+folder-item-counts = always
+thumbnails = always
+location-entry = true
+maximized = true
+sidebar = true
+sidebar-bookmark-breakpoint = 0
+show-hidden = false
+desktop-volumes = false
+desktop-font = Noto Sans 10
+toolbar-buttons = home new-folder open-terminal reload toggle-thumbnails

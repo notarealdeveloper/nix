@@ -1,0 +1,29 @@
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -92,7 +92,7 @@
+     KLocalizedString::setApplicationDomain(dolphinTranslationDomain);
+ 
+     KAboutData aboutData(QStringLiteral("dolphin"),
+-                         i18n("Dolphin"),
++                         i18n("QDE Dolphin"),
+                          QStringLiteral(DOLPHIN_VERSION_STRING),
+                          i18nc("@title", "File Manager"),
+                          KAboutLicense::GPL,
+--- a/src/org.kde.dolphin.desktop
++++ b/src/org.kde.dolphin.desktop
+@@ -1,5 +1,5 @@
+ [Desktop Entry]
+-Name=Dolphin
++Name=QDE Dolphin
+ Name[ar]=دولفين
+ Name[ast]=Dolphin
+ Name[az]=Dolphin
+@@ -11,7 +11,7 @@
+ Name[da]=Dolphin
+ Name[de]=Dolphin
+ Name[el]=Dolphin
+-Name[en_GB]=Dolphin
++Name[en_GB]=QDE Dolphin
+ Name[eo]=Dolfin
+ Name[es]=Dolphin
+ Name[et]=Dolphin

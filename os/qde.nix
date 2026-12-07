@@ -5,7 +5,8 @@ let
   qde = import ./kde-x11/session.nix { inherit lib pkgs plasmaPkgs; } {
     id = "qde";
     name = "QDE";
-    workspace = import ./qde-plasma.nix { inherit plasmaPkgs; };
+    inherit (import ./qde/packages.nix { inherit (plasmaPkgs) kdePackages; })
+      workspace windowManager fileManager;
   };
 in
 {

@@ -1,0 +1,10 @@
+enabled = true
+program = conky
+sessions = cinnamon
+position = top-right
+margin-horizontal = 10
+margin-vertical = 120
+margin-vertical.turing = 200
+margin-vertical.kleene = 200
+width = 375
+interval = 2

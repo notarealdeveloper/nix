@@ -1,0 +1,9 @@
+wallpaper = os/binnamon-wallpaper.png
+interface-font = Noto Sans 10
+document-font = Noto Sans 10
+monospace-font = Noto Sans Mono 10
+titlebar-font = Noto Sans Bold 10
+interface-theme = Mint-Y-Red
+icon-theme = Numix-Circle
+cursor-theme = Bibata-Modern-Classic
+button-icons = true

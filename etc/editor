@@ -1,0 +1,5 @@
+font = Noto Sans Mono 12
+indent-with-spaces = true
+tab-width = 4
+color-scheme = classic
+wrap-style = word

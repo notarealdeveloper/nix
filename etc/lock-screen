@@ -1,0 +1,5 @@
+allow-media-control = false
+show-album-art = false
+date-format = %a, %b %e
+time-format = %-I:%M %p
+message = If it ain't broke, break it

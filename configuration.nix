@@ -8,8 +8,6 @@ let
 
   # for help, see nixos-help or man nix.conf
 
-  cacheName = "notarealdeveloper";
-
   pythonWithPackages = python: python.withPackages (ps: with ps; [
     pip
     build
@@ -535,20 +533,6 @@ in
 
   # os virtualization
   virtualisation.docker.enable = true;
-
-  # The Conky launcher replaces other Conky processes for this user.
-  # Keep it out of the KDE and QDE Plasma sessions.
-  environment.etc."xdg/autostart/conky.desktop".text = ''
-    [Desktop Entry]
-    Type=Application
-    Name=Conky
-    Exec=conky-smart-start
-    NotShowIn=KDE;
-    AutostartCondition=GNOME3 unless-session binnamon
-    X-GNOME-Autostart-enabled=true
-    NoDisplay=false
-    Comment=Start Conky at login
-  '';
 
   # net
   networking.networkmanager.plugins = [ pkgs.networkmanager-openvpn ];

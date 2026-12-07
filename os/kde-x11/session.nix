@@ -1,11 +1,16 @@
 { lib, pkgs, plasmaPkgs }:
-{ id, name, workspace }:
+{ id
+, name
+, workspace
+, windowManager ? plasmaPkgs.kdePackages.kwin-x11
+, fileManager ? plasmaPkgs.kdePackages.dolphin
+}:
 
 let
   runtime = with plasmaPkgs.kdePackages; [
     workspace
     plasma-desktop
-    kwin-x11
+    windowManager
     kde-cli-tools
     kactivitymanagerd
     kded
@@ -27,12 +32,12 @@ let
     breeze-icons
     ocean-sound-theme
     qqc2-breeze-style
-    dolphin
+    fileManager
     konsole
     systemsettings
   ];
 
-  desktopDefaults = import ../../desktops/kde.nix { inherit lib pkgs plasmaPkgs workspace; };
+  desktopDefaults = import ../../desktops/kde.nix { inherit lib pkgs plasmaPkgs workspace id; };
 
   sessionDefaults = pkgs.runCommand "plasma-x11-defaults" { } ''
     mkdir -p "$out/xdg-desktop-portal" "$out/share/dbus-1/services"
@@ -76,6 +81,8 @@ let
         ${pkgs.coreutils}/bin/mv -- "$shortcuts" "$backup"
       fi
     fi
+
+    ${desktopDefaults.configureSession} || printf '%s\n' 'Applying Plasma preferences failed' >&2
 
     if ! ${pkgs.coreutils}/bin/timeout 3 ${plasmaPkgs.mesa-demos}/bin/glxinfo -B 2>/dev/null \
       | ${pkgs.gnugrep}/bin/grep -q '^OpenGL renderer string:'; then

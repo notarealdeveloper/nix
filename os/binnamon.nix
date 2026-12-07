@@ -17,6 +17,8 @@ let
   });
   cinnamon = pkgs.cinnamon.override { inherit muffin nemo; };
   desktop = import ../desktops/cinnamon.nix { inherit pkgs; };
+  defaults = import ../desktops/defaults.nix { inherit lib; };
+  conky = import ../desktops/conky.nix { inherit lib pkgs; };
   recorderPlugins = with pkgs.gst_all_1; [
     gst-plugins-base
     gst-plugins-good
@@ -62,6 +64,9 @@ let
     for entry in ${lib.concatStringsSep " " autostart}; do
       if [ -f "$entry" ]; then ln -s "$entry" "$out/etc/xdg/autostart/"; fi
     done
+    ${lib.optionalString (conky.enable && builtins.elem "binnamon" defaults.systemMonitor.sessions) ''
+      install -m644 ${pkgs.writeText "conky.desktop" conky.desktopEntry} "$out/etc/xdg/autostart/conky.desktop"
+    ''}
     install -m644 ${fork}/binnamon/session/binnamon.session "$out/share/cinnamon-session/sessions/"
     substitute ${fork}/binnamon/session/binnamon.desktop "$out/share/xsessions/binnamon-session.desktop" \
       --replace-fail '@session@' "$out/bin/binnamon-session" \
@@ -95,67 +100,11 @@ in
     defaultSession = "binnamon-session";
   };
 
-  # Cinnamon reads the command when it registers the shortcut at startup.
-  services.xserver.displayManager.sessionCommands = ''
-    case "''${DESKTOP_SESSION:-}" in
-      cinnamon|binnamon-session)
-        shortcut=/org/cinnamon/desktop/keybindings/custom-keybindings/custom0/command
-        case "$(${pkgs.dconf}/bin/dconf read "$shortcut")" in
-          "'binnamon-terminal'"|"'binnamon-yhwh --external-terminal'")
-            ${pkgs.dconf}/bin/dconf write "$shortcut" "'terminal'"
-            ;;
-        esac
-        ;;
-    esac
-  '';
-
   environment.systemPackages = [ pkgs.mint-themes pkgs.numix-icon-theme-circle ];
   programs.dconf.profiles.user.databases = [
     { settings = desktop.dconf; }
   ];
   programs.dconf.profiles.binnamon.databases = [
-    {
-      settings = desktop.dconf // {
-        "org/cinnamon" = {
-          panels-enabled = [ "1:0:bottom" ];
-          panels-height = [ "1:40" ];
-          enabled-applets = [
-            "panel1:left:0:menu@cinnamon.org:0"
-            "panel1:left:1:separator@cinnamon.org:1"
-            "panel1:left:2:panel-launchers@cinnamon.org:15"
-            "panel1:left:3:window-list@cinnamon.org:16"
-            "panel1:right:2:systray@cinnamon.org:3"
-            "panel1:right:3:xapp-status@cinnamon.org:4"
-            "panel1:right:4:notifications@cinnamon.org:5"
-            "panel1:right:5:printers@cinnamon.org:6"
-            "panel1:right:6:removable-drives@cinnamon.org:7"
-            "panel1:right:7:keyboard@cinnamon.org:8"
-            "panel1:right:8:favorites@cinnamon.org:9"
-            "panel1:right:9:network@cinnamon.org:10"
-            "panel1:right:10:sound@cinnamon.org:11"
-            "panel1:right:11:power@cinnamon.org:12"
-            "panel1:right:12:calendar@cinnamon.org:13"
-            "panel1:right:13:cornerbar@cinnamon.org:14"
-          ];
-          next-applet-id = lib.gvariant.mkInt32 17;
-        };
-        "org/cinnamon/desktop/interface" = {
-          cursor-theme = "Bibata-Modern-Classic";
-          font-name = "Noto Sans 10";
-          gtk-theme = "Mint-Y-Red";
-          icon-theme = "Numix-Circle";
-        };
-        "org/cinnamon/desktop/wm/preferences" = {
-          num-workspaces = lib.gvariant.mkInt32 4;
-          theme = "Mint-Y";
-          titlebar-font = "Noto Sans Bold 10";
-        };
-        "org/cinnamon/theme".name = "Mint-Y-Dark-Aqua";
-        "org/nemo/desktop" = {
-          font = "Noto Sans 10";
-          volumes-visible = false;
-        };
-      };
-    }
+    { settings = desktop.binnamonDconf; }
   ];
 }

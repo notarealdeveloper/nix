@@ -2,6 +2,9 @@
 # Hardware and hostname are selected by flake.nix, never by this file.
 { config, lib, pkgs, ... }:
 
+let
+  desktop = import ./desktops/defaults.nix { inherit lib; };
+in
 {
   # Cinnamon itself is installed by services.xserver.desktopManager.cinnamon.
   # Keep large Python environments, TeX, book fonts and full-only apps out of here.
@@ -68,10 +71,6 @@
   # time
   time.timeZone = "America/Chicago";
 
-  environment.variables = {
-    EDITOR = "vim";
-  };
-
   # internationalisation
   i18n.defaultLocale = "en_US.UTF-8";
   i18n.extraLocaleSettings = {
@@ -103,8 +102,8 @@
   services.libinput = {
     enable = true;
     touchpad = {
-      naturalScrolling = true;
-      tapping = true;
+      naturalScrolling = desktop.input.natural-scroll;
+      tapping = desktop.input.tap-to-click;
       accelProfile = "adaptive";
       accelSpeed = "0.5";
     };
@@ -114,7 +113,7 @@
   services.xserver = {
     enable = true;
     xkb = {
-      options = "caps:escape,compose:ralt";
+      options = lib.concatStringsSep "," desktop.xkbOptions;
       layout  = "us,ara,il,in,in,ru,gr";
       variant = ",mac-phonetic,phonetic,hin-kagapa,tel-kagapa,phonetic,";
     };

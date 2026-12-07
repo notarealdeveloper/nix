@@ -1,0 +1,5 @@
+allow-amplified-volume = true
+notification-sound = false
+device-plug-sound = true
+workspace-switch-sound = false
+tile-snap-sound = false

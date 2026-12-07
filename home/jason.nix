@@ -20,30 +20,10 @@ let
   inherit (src) secret legacy;
 
   link = config.lib.file.mkOutOfStoreSymlink;
+  desktopDefaults = import ../desktops/defaults.nix { inherit lib; };
   cinnamon = import ../desktops/cinnamon.nix { inherit pkgs; };
-
-  setupDconf = pkgs.writeShellScript "setup-dconf" ''
-    set -euo pipefail
-    export PATH="${config.home.path}/bin:${pkgs.dconf}/bin:${pkgs.glib}/bin:$PATH"
-    "${personal.dst}/bin/setup-dconf"
-    # Apply the managed theme and keyboard options after the personal script.
-    dconf load / <<EOF
-    [org/cinnamon/desktop/interface]
-    gtk-im-module='ibus'
-    gtk-theme='${config.gtk.theme.name}'
-    icon-theme='${config.gtk.iconTheme.name}'
-    [org/gnome/desktop/interface]
-    gtk-theme='${config.gtk.theme.name}'
-    icon-theme='${config.gtk.iconTheme.name}'
-    [org/cinnamon/desktop/input-sources]
-    xkb-options=['caps:escape', 'compose:ralt']
-    [org/gnome/desktop/input-sources]
-    xkb-options=['caps:escape', 'compose:ralt']
-    [desktop/ibus/general]
-    use-system-keyboard-layout=true
-    ${lib.generators.toDconfINI cinnamon.dconf}
-    EOF
-  '';
+  conky = import ../desktops/conky.nix { inherit lib pkgs; };
+  yhwhKeys = import ../desktops/yhwh-keys.nix { inherit lib pkgs; };
 
   notoSansFallbacks = [
     "Noto Sans Hebrew"
@@ -100,6 +80,8 @@ let
       families;
 
 in {
+  imports = [ ../desktops/user-dirs.nix ];
+
 
   home.username = user;
   home.homeDirectory = "/home/${user}";
@@ -135,10 +117,11 @@ in {
   # Desktop theming (conditional)
   gtk = lib.mkIf desktop {
     enable = true;
-    theme = { name = "Mint-Y-Red"; package = pkgs.mint-themes; };
-    iconTheme = { name = "Numix-Circle"; package = pkgs.numix-icon-theme-circle; };
+    theme = { name = desktopDefaults.appearance.interface-theme; package = pkgs.mint-themes; };
+    iconTheme = { name = desktopDefaults.appearance.icon-theme; package = pkgs.numix-icon-theme-circle; };
     gtk4.theme = null;
   };
+  dconf.settings = lib.mkIf desktop cinnamon.dconf;
 
   home.activation = {
 
@@ -190,12 +173,14 @@ in {
     '');
 
     # desktop setup
-    setupDconf = lib.mkIf desktop (lib.hm.dag.entryAfter ["clonePublic" "linkGeneration"] ''
-      ${pkgs.dbus}/bin/dbus-run-session --dbus-daemon=${pkgs.dbus}/bin/dbus-daemon -- ${setupDconf}
+    setupGnomeTerminal = lib.mkIf desktop (lib.hm.dag.entryAfter ["linkGeneration"] ''
+      export PATH="${config.home.path}/bin:$PATH"
+      ${pkgs.dbus}/bin/dbus-run-session --dbus-daemon=${pkgs.dbus}/bin/dbus-daemon -- ${cinnamon.setupDconf}
     '');
 
-    setupCinnamon = lib.mkIf desktop (lib.hm.dag.entryAfter ["setupDconf"] ''
+    setupCinnamon = lib.mkIf desktop (lib.hm.dag.entryAfter ["dconfSettings" "setupGnomeTerminal"] ''
       ${cinnamon.setupApplets}
+      ${lib.getExe yhwhKeys}
     '');
 
     setupGimp = lib.mkIf desktop (lib.hm.dag.entryAfter ["clonePublic"] ''
@@ -225,7 +210,9 @@ in {
       ".XCompose".source        = lib.mkForce (link "${personal.dst}/etc/XCompose");
       ".tmux.conf".source       = lib.mkForce (link "${personal.dst}/etc/tmux.conf");
       ".tmux.conf.local".source = lib.mkForce (link "${personal.dst}/etc/tmux.conf.local");
-      "Templates".source        = link "${personal.dst}/etc/Templates";
+      "Templates" = lib.mkIf (!desktop) {
+        source = link "${personal.dst}/etc/Templates";
+      };
 
       ".hotdogrc".text = ''This is not a config file'';
 
@@ -319,6 +306,7 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
     "${secret.dst}/bin"
     "${secret.dst}/bin/o"
   ];
+  home.sessionVariables = lib.mkIf desktop desktopDefaults.sessionVariables;
 
   # Bash configuration (consolidated with conditional private sources)
   programs.bash = {
@@ -341,6 +329,13 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
       if [ -f "${root.dst}/etc/bashrc" ]; then
         source "${root.dst}/etc/bashrc"
       fi
+    '' + lib.optionalString desktop ''
+      # Keep the shell and desktop launchers on the same app preferences.
+      ${lib.toShellVars desktopDefaults.sessionVariables}
+      if ! command -v "$TERMINAL" >/dev/null 2>&1; then
+        TERMINAL=${lib.escapeShellArg desktopDefaults.apps.terminal-fallback.command}
+      fi
+      export BROWSER TERMINAL EDITOR VISUAL GEDITOR
     '';
   };
 
@@ -357,20 +352,13 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
     '';
 
     "x-cinnamon-mimeapps.list".text = cinnamon.mimeApps;
+    "xdg-terminals.list".text = lib.concatStringsSep "\n" (lib.unique [
+      desktopDefaults.apps.terminal.desktopId
+      desktopDefaults.apps.terminal-fallback.desktopId
+    ]) + "\n";
 
-    # ~/.config/autostart/conky.desktop
-    "autostart/conky.desktop" = {
-      text = ''
-        [Desktop Entry]
-        Type=Application
-        Name=Conky
-        Exec=${personal.dst}/bin/conky-smart-start
-        AutostartCondition=GNOME3 unless-session binnamon
-        X-GNOME-Autostart-enabled=true
-        NoDisplay=false
-        Comment=Start Conky at login
-      '';
-    };
+  } // lib.optionalAttrs (desktop && conky.enable) {
+    "autostart/conky.desktop".text = conky.desktopEntry;
   };
   # Let Home Manager install and manage itself.
   # programs.home-manager.enable = true;

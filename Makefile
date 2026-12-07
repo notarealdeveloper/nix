@@ -18,10 +18,6 @@ $(addsuffix -simple,$(LAPTOPS)): %-simple: %-stage-one
 
 system: $(HOST)
 
-gates:
-	sudo nixos-rebuild --extra-experimental-features 'nix-command flakes' --print-build-logs $(ACTION) --flake '$(FLAKE)#gates'
-	$(MAKE) home HOST=gates
-
 x:
 	cat flake.nix configuration.nix home/jason.nix | xc
 
@@ -49,4 +45,4 @@ arch:
 luna:
 	sudo -iu $@ -- home-manager switch -b backup --refresh --flake "github:notarealdeveloper/nix#luna"
 
-.PHONY: default system home check x arch luna gates localhost $(LAPTOPS) $(addsuffix -stage-one,$(LAPTOPS)) $(addsuffix -simple,$(LAPTOPS))
+.PHONY: default system home check x arch luna localhost $(LAPTOPS) $(addsuffix -stage-one,$(LAPTOPS)) $(addsuffix -simple,$(LAPTOPS))

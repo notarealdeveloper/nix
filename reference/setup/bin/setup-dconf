@@ -1,0 +1,383 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+###################
+### setup dconf ###
+###################
+
+dconf load / <<- EOF
+    [org/cinnamon/desktop/interface]
+    gtk-theme='Numix'
+    icon-theme='Numix-Circle'
+    font-name='Noto Sans 10'
+
+    [org/cinnamon/desktop/wm/preferences]
+    titlebar-font='Noto Sans Bold 10'
+
+    [org/gnome/desktop/interface]
+    gtk-theme='Numix'
+    icon-theme='Numix-Circle'
+    font-name='Noto Sans 10'
+    document-font-name='Noto Sans 10'
+    monospace-font-name='Noto Sans Mono 10'
+
+    [org/gnome/desktop/wm/preferences]
+    titlebar-font='Noto Sans Bold 10'
+    titlebar-uses-system-font=false
+
+    [org/nemo/desktop]
+    font='Noto Sans 10'
+    volumes-visible=false
+
+	[org/gnome/gedit/preferences/editor]
+    editor-font='Noto Sans Mono 12'
+    use-default-font=false
+	insert-spaces=true
+	style-scheme-for-light-theme-variant='classic'
+	tabs-size=uint32 4
+	wrap-last-split-mode='word'
+
+	[org/gnome/desktop/privacy]
+	remember-recent-files=false
+
+	[org/cinnamon/desktop/privacy]
+	remember-recent-files=false
+
+	[org/cinnamon]
+	enabled-applets=['panel1:left:0:menu@cinnamon.org:0', 'panel1:left:1:separator@cinnamon.org:1', 'panel1:right:2:systray@cinnamon.org:3', 'panel1:right:3:xapp-status@cinnamon.org:4', 'panel1:right:4:notifications@cinnamon.org:5', 'panel1:right:5:printers@cinnamon.org:6', 'panel1:right:6:removable-drives@cinnamon.org:7', 'panel1:right:7:keyboard@cinnamon.org:8', 'panel1:right:8:favorites@cinnamon.org:9', 'panel1:right:9:network@cinnamon.org:10', 'panel1:right:10:sound@cinnamon.org:11', 'panel1:right:11:power@cinnamon.org:12', 'panel1:right:12:calendar@cinnamon.org:13', 'panel1:right:13:cornerbar@cinnamon.org:14', 'panel1:left:2:panel-launchers@cinnamon.org:15', 'panel1:left:3:window-list@cinnamon.org:16']
+	next-applet-id=17
+
+	[org/cinnamon/desktop/interface]
+	gtk-theme='Numix'
+	icon-theme='Numix-Circle'
+
+	[org/cinnamon/desktop/peripherals/touchpad]
+	natural-scroll=false
+
+	[org/cinnamon/desktop/screensaver]
+	allow-media-control=false
+	date-format='%a, %b %e'
+	default-message="If it ain't broke, break it"
+	show-album-art=false
+	time-format='%-I:%M %p'
+	use-custom-format=true
+
+	[org/cinnamon/settings-daemon/plugins/xsettings]
+	buttons-have-icons=true
+
+	[org/cinnamon/desktop/keybindings/wm]
+	decrease-opacity=['<Primary><Alt>j']
+	increase-opacity=['<Primary><Alt>k']
+	minimize=['<Primary><Alt>space']
+	show-desktop=['<Primary><Alt>d']
+	toggle-maximized=['<Alt>F10', '<Super>Return']
+
+	[org/cinnamon/desktop/peripherals/keyboard]
+	delay=uint32 500
+	repeat-interval=uint32 30
+
+	[org/cinnamon/sounds]
+	notification-enabled=false
+	plug-enabled=true
+	switch-enabled=false
+	tile-enabled=false
+
+	[org/cinnamon/desktop/sound]
+	allow-amplified-volume=true
+
+	[org/nemo/list-view]
+	default-zoom-level='small'
+
+	[org/nemo/preferences]
+	default-folder-viewer='list-view'
+	executable-text-activation='display'
+	show-full-path-titles=true
+	show-home-icon-toolbar=true
+	show-new-folder-icon-toolbar=true
+	show-open-in-terminal-toolbar=true
+	show-reload-icon-toolbar=true
+	show-show-thumbnails-toolbar=true
+	show-thumbnails-toolbar=true
+	show-directory-item-counts='always'
+	show-image-thumbnails='always'
+	show-location-entry=true
+
+	[org/nemo/desktop]
+	volumes-visible=false
+
+	[org/nemo/window-state]
+	maximized=true
+	sidebar-bookmark-breakpoint=0
+	start-with-sidebar=true
+
+	[org/cinnamon/desktop/keybindings/media-keys]
+	area-screenshot=['<Shift>Print']
+	area-screenshot-clip=['<Primary><Shift>Print']
+	home=['XF86Explorer']
+	screenshot=['Print']
+	screenshot-clip=['<Primary>Print']
+	terminal=@as []
+	video-rotation-lock=@as []
+	window-screenshot=['<Super>Print']
+	window-screenshot-clip=['<Primary><Shift><Super>Print']
+
+    [org/gnome/desktop/input-sources]
+    xkb-options=['caps:escape']
+
+EOF
+
+dconf load /org/cinnamon/desktop/keybindings/ <<- EOF
+	[/]
+	custom-list=['custom0', 'custom1', 'custom2', 'custom3', 'custom4', 'custom5', 'custom6', 'custom7', 'custom8', 'custom9', 'custom10', 'custom11', 'custom12', 'custom13', 'custom14', 'custom15', 'custom16', 'custom17', 'custom18', 'custom19', 'custom20', 'custom21', 'custom22', 'custom23', 'custom24', 'custom25', 'custom26', 'custom27', 'custom28', 'custom29', 'custom30', 'custom31', 'custom32', 'custom33', 'custom34', 'custom35', 'custom36', 'custom37', '__dummy__']
+	show-desklets=@as []
+
+	[custom-keybindings/custom0]
+	binding=['<Primary><Alt>b']
+	command='terminal'
+	name='terminal'
+
+	[custom-keybindings/custom1]
+	binding=['<Alt>Delete']
+	command='trash'
+	name='trash'
+
+	[custom-keybindings/custom2]
+	binding=['<Shift><Alt>b']
+	command='focusterm'
+	name='focusterm'
+
+	[custom-keybindings/custom3]
+	binding=['<Shift><Alt>e']
+	command='fm'
+	name='fm'
+
+	[custom-keybindings/custom4]
+	binding=['<Shift><Alt>d']
+	command='get-date --short'
+	name='get-date-short'
+
+	[custom-keybindings/custom5]
+	binding=['<Primary><Shift>d']
+	command='get-date --long'
+	name='get-date-long'
+
+	[custom-keybindings/custom6]
+	binding=['<Primary><Shift><Alt>d']
+	command='my debug'
+	name='my-debug'
+
+	[custom-keybindings/custom7]
+	binding=['<Primary><Alt>r']
+	command='re conky'
+	name='reconky'
+
+	[custom-keybindings/custom8]
+	binding=['<Primary><Alt>q']
+	command='re cinnamon'
+	name='recinnamon'
+
+	[custom-keybindings/custom9]
+	binding=['<Primary><Alt>w']
+	command='re nemo'
+	name='renemo'
+
+	[custom-keybindings/custom10]
+	binding=['<Super>c']
+	command='im --chinese'
+	name='im-chinese'
+
+	[custom-keybindings/custom11]
+	binding=['<Super>e']
+	command='im --english'
+	name='im-english'
+
+	[custom-keybindings/custom12]
+	binding=['<Super>j']
+	command='im --japanese'
+	name='im-japanese'
+
+	[custom-keybindings/custom13]
+	binding=['<Super>k']
+	command='im --korean'
+	name='im-korean'
+
+	[custom-keybindings/custom14]
+	binding=['<Shift><Alt>o']
+	command='o obsidian'
+	name='o-obsidian'
+
+	[custom-keybindings/custom15]
+	binding=['<Primary><Alt>o']
+	command='obsidian'
+	name='obsidian'
+
+	[custom-keybindings/custom16]
+	binding=['<Super>s']
+	command='im s'
+	name='im-settings'
+
+	[custom-keybindings/custom17]
+	binding=['<Super>h']
+	command='im --hebrew'
+	name='im-hebrew'
+
+	[custom-keybindings/custom18]
+	binding=['<Super>t']
+	command='im --telugu'
+	name='im-telugu'
+
+	[custom-keybindings/custom19]
+	binding=['<Super>d']
+	command='im --devangari'
+	name='im-devangari'
+
+	[custom-keybindings/custom20]
+	binding=['<Super>a']
+	command='im --arabic'
+	name='im-arabic'
+
+	[custom-keybindings/custom21]
+	binding=['<Super>i']
+	command='im i'
+	name='im-on'
+
+	[custom-keybindings/custom22]
+	binding=['<Super>o']
+	command='im o'
+	name='im-off'
+
+	[custom-keybindings/custom23]
+	binding=['<Super>g']
+	command='im --greek'
+	name='im-greek'
+
+	[custom-keybindings/custom24]
+	binding=['<Super>r']
+	command='im --russian'
+	name='im-russian'
+
+	[custom-keybindings/custom25]
+	binding=['<Primary><Shift><Alt>a']
+	command='my address'
+	name='my-address'
+
+	[custom-keybindings/custom26]
+	binding=['<Primary><Alt>p']
+	command='browser neverssl.com'
+	name='browser-neverssl'
+
+	[custom-keybindings/custom27]
+	binding=['<Primary><Shift><Alt>b']
+	command='my shebang'
+	name='my shebang'
+
+	[custom-keybindings/custom28]
+	binding=['<Primary><Alt>g']
+	command='browser'
+	name='browser'
+
+	[custom-keybindings/custom29]
+	binding=['<Primary><Alt>a']
+	command='my a'
+	name='my a'
+
+	[custom-keybindings/custom30]
+	binding=['<Primary><Shift><Alt>e']
+	command='my e'
+	name='my e'
+
+	[custom-keybindings/custom31]
+	binding=['<Primary><Shift><Alt>c']
+	command='my c'
+	name='my c'
+
+	[custom-keybindings/custom32]
+	binding=['<Primary><Shift><Alt>z']
+	command='my z'
+	name='my z'
+
+	[custom-keybindings/custom33]
+	binding=['<Primary><Shift><Alt>s']
+	command='ssmv'
+	name='ssmv'
+
+	[custom-keybindings/custom34]
+	binding=['<Primary><Shift><Alt>o']
+	command='browser chatgpt.com'
+	name='browser chatgpt.com'
+
+	[custom-keybindings/custom35]
+	binding=['<Primary><Shift><Alt>w']
+	command='o we-the-nameless'
+	name='o we-the-nameless'
+
+	[custom-keybindings/custom36]
+	binding=['<Primary><Shift><Alt>t']
+	command='my tex'
+	name='my tex'
+
+	[custom-keybindings/custom37]
+	binding=['<Primary><Shift><Alt>y']
+	command='my yhwh'
+	name='Copy YHWH phrase'
+
+	[media-keys]
+	area-screenshot=['<Shift>F9']
+	area-screenshot-clip=['<Primary><Shift>F9']
+	screenshot=['F9']
+	screenshot-clip=['<Primary>F9']
+	terminal=@as []
+	video-rotation-lock=@as []
+	window-screenshot=['<Alt>F9']
+	window-screenshot-clip=['<Primary>Alt_L']
+
+	[wm]
+	decrease-opacity=['<Primary><Alt>j']
+	increase-opacity=['<Primary><Alt>k']
+	minimize=['<Primary><Alt>space']
+	show-desktop=['<Primary><Alt>d']
+	toggle-maximized=['<Alt>F10', '<Super>Return']
+EOF
+
+# TODO(YHWH): Define this shortcut once in YHWH and export it to the desktops.
+# Cinnamon and Binnamon share the dconf user database. QDE and Plasma also
+# share a shortcut directory, even though QDE uses a separate config directory.
+repo_dir=$(dirname -- "$(dirname -- "$(realpath -- "$0")")")
+kde_shortcuts=${XDG_DATA_HOME:-"$HOME/.local/share"}/kglobalaccel
+yhwh_keys=${YHWH_CONFIG_HOME:-"${XDG_CONFIG_HOME:-"$HOME/.config"}/yhwh"}/etc/keys/ctrl/alt/shift
+
+mkdir -p -- "$kde_shortcuts" "$yhwh_keys"
+if [[ ! -e "$kde_shortcuts/my-yhwh.desktop" && ! -L "$kde_shortcuts/my-yhwh.desktop" ]]; then
+    install -m 644 -- "$repo_dir/etc/kglobalaccel/my-yhwh.desktop" "$kde_shortcuts/my-yhwh.desktop"
+fi
+if [[ ! -e "$yhwh_keys/y" && ! -L "$yhwh_keys/y" ]]; then
+    ln -sT -- "$repo_dir/bin/copy-yhwh" "$yhwh_keys/y"
+fi
+
+
+############################
+### setup gnome terminal ###
+############################
+
+if { command -v gsettings && command -v gnome-terminal; } >/dev/null; then
+
+profile="$(gsettings get org.gnome.Terminal.ProfilesList default | tr -d "'")"
+
+dconf load / <<- EOF
+	[org/gnome/terminal/legacy/profiles:/:${profile}]
+	audible-bell=false
+	background-color='rgb(34,34,34)'
+	bold-color-same-as-fg=true
+	bold-is-bright=true
+	cursor-blink-mode='off'
+	cursor-shape='ibeam'
+	default-size-columns=80
+    font='Noto Sans Mono 14'
+	foreground-color='rgb(255,255,255)'
+	use-system-font=false
+	use-theme-colors=true
+	visible-name='Default'
+EOF
+
+fi
