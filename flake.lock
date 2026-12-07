@@ -24,11 +24,11 @@
     "binnamon": {
       "flake": false,
       "locked": {
-        "lastModified": 1796552207,
-        "narHash": "sha256-4nDBs0+Ci7s3JT/ziQyzuIbmMSXESgyVbJXcZ07nX/0=",
+        "lastModified": 1796630439,
+        "narHash": "sha256-Fgt01KS5AFp7i+k6/rESP2sV7SB3MBXAVLQYzieF6Ao=",
         "owner": "the-third-mountain",
         "repo": "benammon",
-        "rev": "06947cbded9ef2fcd12d378f7430a26ebb947013",
+        "rev": "653a05247bfc0342c53ee8e1d1240cfef591b324",
         "type": "github"
       },
       "original": {
@@ -112,11 +112,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796401240,
-        "narHash": "sha256-glxniXYcE4w6t5i0SSfl2iRT1iNcT6n4J52KEZayFDA=",
+        "lastModified": 1796619730,
+        "narHash": "sha256-oTnQZxyHhr3Gi29Qv6jkeM8pAI1H3qezzf3M7te2+pQ=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "d1cf0f656eb69a0d2806b8ca8c58eeaabb71de7c",
+        "rev": "b477e688fdb29844e805cc87dd2417875fbdb853",
         "type": "github"
       },
       "original": {
@@ -156,11 +156,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1796437228,
-        "narHash": "sha256-UJJczvgyZ8asVaZ6R707uzR4IhYbvpIW/c+UsohgnUM=",
+        "lastModified": 1796632994,
+        "narHash": "sha256-QD2pliGxqkxR3tnsKUY8uxaz2tU99DJZ9oBnXbijzFw=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "23312ae4e156c38d8b4c2a67de6742f2fe48e476",
+        "rev": "461dff56ddbc1b0bce660a80638014beabf05722",
         "type": "github"
       },
       "original": {
