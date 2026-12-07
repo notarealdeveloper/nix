@@ -37,12 +37,7 @@ check:
 		printf '\n'; \
 	done
 
-arch:
-	sudo pacman -S nix
-	nix profile add home-manager
-	home-manager switch -b backup --refresh --flake "github:notarealdeveloper/nix#self"
-
 luna:
 	sudo -iu $@ -- home-manager switch -b backup --refresh --flake "github:notarealdeveloper/nix#luna"
 
-.PHONY: default system home check x arch luna localhost $(LAPTOPS) $(addsuffix -stage-one,$(LAPTOPS)) $(addsuffix -simple,$(LAPTOPS))
+.PHONY: default system home check x luna localhost $(LAPTOPS) $(addsuffix -stage-one,$(LAPTOPS)) $(addsuffix -simple,$(LAPTOPS))
