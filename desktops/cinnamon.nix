@@ -77,7 +77,7 @@ let
       then defaults.commandFor apps "restart-system-monitor"
       else null;
   };
-  customBindings = lib.imap0 (index: binding: {
+  sharedCustomBindings = lib.imap0 (index: binding: {
     id = "custom${toString index}";
     name = if binding.action == "run my yhwh" then "Copy YHWH phrase" else binding.action;
     binding = [ (accelerator binding) ];
@@ -86,6 +86,14 @@ let
     command = sessionCommands.${binding.action} or (defaults.commandFor apps binding.action);
   }) defaults.bindings));
   keybindingPath = "org/cinnamon/desktop/keybindings";
+  maximizedTerminalBinding = {
+    id = "custom${toString (builtins.length sharedCustomBindings)}";
+    name = "Open maximized Ghostty";
+    binding = [ "<Primary><Shift>b" ];
+    command = "ghostty --maximize=true";
+  };
+  maximizedTerminalPath = "${keybindingPath}/custom-keybindings/${maximizedTerminalBinding.id}";
+  customBindings = sharedCustomBindings ++ [ maximizedTerminalBinding ];
   bindingSettings = lib.listToAttrs (map ({ id, ... }@binding:
     lib.nameValuePair "${keybindingPath}/custom-keybindings/${id}" (removeAttrs binding [ "id" ])
   ) customBindings);
@@ -280,6 +288,7 @@ in
   inherit dconf;
 
   binnamonDconf = lib.recursiveUpdate dconf {
+    "${maximizedTerminalPath}".binding = stringArray [ ];
     "org/cinnamon/desktop/wm/preferences" = {
       num-workspaces = gvariant.mkInt32 4;
       theme = "Mint-Y";
@@ -287,6 +296,8 @@ in
   } // lib.optionalAttrs (!appearance.pillarInterface) {
     "org/cinnamon/theme".name = "Mint-Y-Dark-Aqua";
   };
+  # Benammon handles this chord in its workspace, above the shared user settings.
+  binnamonDconfLocks = [ "/${maximizedTerminalPath}/binding" ];
 
   mimeApps = defaults.mimeApps apps;
 

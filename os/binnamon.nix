@@ -98,6 +98,9 @@ in
     { settings = desktop.dconf; }
   ];
   programs.dconf.profiles.binnamon.databases = [
-    { settings = desktop.binnamonDconf; }
+    {
+      settings = desktop.binnamonDconf;
+      locks = desktop.binnamonDconfLocks;
+    }
   ];
 }
