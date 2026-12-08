@@ -57,19 +57,8 @@ let
     rotation-lock = "video-rotation-lock";
     exit-session = "logout";
   };
-  terminalHere = pkgs.writeShellScript "terminal-here" ''
-    directory=$(get-active-window-cwd) || directory=
-    if [ -d "$directory" ]; then
-      cd -- "$directory"
-    elif [ -d "$HOME/Desktop" ]; then
-      cd -- "$HOME/Desktop"
-    else
-      cd -- "$HOME"
-    fi
-    exec ${lib.getExe pkgs.xdg-terminal-exec} --dir="$PWD"
-  '';
   sessionCommands = {
-    open-terminal-here = toString terminalHere;
+    open-terminal-here = "focusterm";
     restart-desktop = "re cinnamon";
     restart-file-manager = if apps.file-manager.command == "nemo" then "re nemo" else null;
     restart-system-monitor =
