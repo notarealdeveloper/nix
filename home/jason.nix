@@ -26,6 +26,14 @@ let
   conky = import ../desktops/conky.nix { inherit lib pkgs; };
   yhwhKeys = import ../desktops/yhwh-keys.nix { inherit lib pkgs; };
 
+  desktopBash = lib.optionalString desktop ''
+    ${lib.toShellVars desktopDefaults.sessionVariables}
+    if ! command -v "$TERMINAL" >/dev/null 2>&1; then
+      TERMINAL=${lib.escapeShellArg desktopDefaults.apps.terminal-fallback.command}
+    fi
+    export BROWSER TERMINAL EDITOR VISUAL GEDITOR
+  '';
+
   notoSansFallbacks = [
     "Noto Sans Hebrew"
     "Noto Sans Arabic"
@@ -146,11 +154,20 @@ in {
       if [ ! -d "${personal.dst}" ]; then
         git clone "${personal.src}" "${personal.dst}"
       fi
-
-      if [ ! -d "${root.dst}" ] && [ ! -L "${root.dst}" ]; then
-        git clone "${root.src}" "${root.dst}"
-      fi
     '';
+
+    # Root's editable Bash rc must exist before Home Manager links it.
+    cloneRoot = lib.mkIf private (lib.hm.dag.entryBetween ["linkGeneration"] ["clonePublic"] ''
+      if [[ ! -e "${root.dst}" && ! -L "${root.dst}" ]]; then
+        GIT_TERMINAL_PROMPT=0 run ${lib.getExe pkgs.git} \
+          -c 'credential.https://github.com.helper=!${lib.getExe pkgs.gh} auth git-credential' \
+          clone "${root.src}" "${root.dst}"
+      fi
+      if [[ -z "''${DRY_RUN:-}" && ! -r "${root.dst}/etc/bashrc" ]]; then
+        printf '%s\n' "Root's Bash rc is missing at ${root.dst}/etc/bashrc" >&2
+        exit 1
+      fi
+    '');
 
     # git clone private repos (conditional)
     # Authentication failures must not prevent public desktop settings applying.
@@ -282,6 +299,8 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
 
     # Private files (conditional)
     (lib.mkIf private {
+      ".bashrc".source = lib.mkForce (link "${root.dst}/etc/bashrc");
+
       # sooper serious secrets zomg
       ".pypirc".source    = link "${secret.dst}/etc/pypirc";
       ".netrc".source     = link "${secret.dst}/etc/netrc";
@@ -305,7 +324,7 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
   ];
   home.sessionVariables = lib.mkIf desktop desktopDefaults.sessionVariables;
 
-  # Bash configuration (consolidated with conditional private sources)
+  # Keep the generated login profile and give stage one a standalone Bash rc.
   programs.bash = {
     enable = true;
     profileExtra = ''
@@ -313,7 +332,7 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
         . "${personal.dst}/etc/profile"
       fi
     '';
-    bashrcExtra = ''
+    bashrcExtra = lib.optionalString (!private) (''
       if [ -f "${lord.dst}/etc/bashrc" ]; then
         source "${lord.dst}/etc/bashrc"
       fi
@@ -323,22 +342,7 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
       if [ -f "${personal.dst}/etc/bashrc" ]; then
         source "${personal.dst}/etc/bashrc"
       fi
-    '' + lib.optionalString private ''
-      if [ -f "${secret.dst}/etc/bashrc" ]; then
-        source "${secret.dst}/etc/bashrc"
-      fi
-    '' + ''
-      if [ -f "${root.dst}/etc/bashrc" ]; then
-        source "${root.dst}/etc/bashrc"
-      fi
-    '' + lib.optionalString desktop ''
-      # Keep the shell and desktop launchers on the same app preferences.
-      ${lib.toShellVars desktopDefaults.sessionVariables}
-      if ! command -v "$TERMINAL" >/dev/null 2>&1; then
-        TERMINAL=${lib.escapeShellArg desktopDefaults.apps.terminal-fallback.command}
-      fi
-      export BROWSER TERMINAL EDITOR VISUAL GEDITOR
-    '';
+    '' + desktopBash);
   };
 
   xdg.configFile = {
@@ -347,6 +351,20 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
       source = ./ranger;
       recursive = true;
     };
+  } // lib.optionalAttrs private {
+    # Root loads host preferences after the repository rc files.
+    "root/bash-session.sh".text = desktopBash + ''
+      [[ $- == *i* ]] || return 0
+
+      HISTFILESIZE=${toString config.programs.bash.historyFileSize}
+      HISTSIZE=${toString config.programs.bash.historySize}
+      ${lib.concatMapStringsSep "\n" (option:
+        if lib.hasPrefix "-" option
+        then "shopt -u ${lib.removePrefix "-" option}"
+        else "shopt -s ${option}"
+      ) config.programs.bash.shellOptions}
+      ${config.programs.bash.initExtra}
+    '';
   } // lib.optionalAttrs desktop {
     "mpv/input.conf".text = ''
       WHEEL_UP add volume 5

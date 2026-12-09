@@ -43,7 +43,6 @@ let
     # would choose the name exec to refer to their
     # shared code
     exec = "https://github.com/thedynamiclinker/exec";
-    root = "https://github.com/thedynamiclinker/the-root-enterprise";
 
     # personal stuff: the "rw r- r-" parts of life
     #
@@ -62,6 +61,7 @@ let
     # public text files.
     # requires auth
     secret = "https://github.com/notarealdeveloper/secret";
+    root = "https://github.com/notarealdeveloper/root.git";
 
     # requires auth
     legacy = "https://github.com/notarealdeveloper/legacy";
@@ -71,7 +71,10 @@ let
 
   };
 
-  src = builtins.mapAttrs (k: v: { src = v; dst = "${dst}/${k}"; }) url;
+  src = builtins.mapAttrs (k: v: {
+    src = v;
+    dst = if k == "root" then "${config.home.homeDirectory}/root" else "${dst}/${k}";
+  }) url;
 
 
 in
