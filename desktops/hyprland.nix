@@ -276,8 +276,6 @@ let
     {
       home.packages = [ settingsMenu settingsEntry ];
       xdg.configFile."hyprland-mimeapps.list".text = defaults.mimeApps apps;
-      xdg.configFile."hyprland-xdg-terminals.list".text = lib.concatMapStringsSep "\n" (app: app.desktopId)
-        (lib.unique [ apps.terminal apps."terminal-fallback" ]) + "\n";
 
       xfconf = lib.mkIf thunarSelected {
         enable = true;

@@ -195,6 +195,7 @@ in
   sessionVariables = {
     BROWSER = selectedApps.browser.command;
     TERMINAL = selectedApps.terminal.command;
+    TERMINAL_FALLBACK = selectedApps.terminal-fallback.command;
     EDITOR = selectedApps.editor.command;
     VISUAL = selectedApps.editor.command;
     GEDITOR = selectedApps.graphical-editor.command;

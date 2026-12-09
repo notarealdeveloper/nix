@@ -29,9 +29,9 @@ let
   desktopBash = lib.optionalString desktop ''
     ${lib.toShellVars desktopDefaults.sessionVariables}
     if ! command -v "$TERMINAL" >/dev/null 2>&1; then
-      TERMINAL=${lib.escapeShellArg desktopDefaults.apps.terminal-fallback.command}
+      TERMINAL=$TERMINAL_FALLBACK
     fi
-    export BROWSER TERMINAL EDITOR VISUAL GEDITOR
+    export BROWSER TERMINAL TERMINAL_FALLBACK EDITOR VISUAL GEDITOR
   '';
 
   notoSansFallbacks = [
@@ -116,7 +116,7 @@ in {
   # Base packages
   home.packages = with pkgs; [
     git
-  ] ++ lib.optionals desktop [
+  ] ++ lib.optional private bash-completion ++ lib.optionals desktop [
     dconf
     inotify-tools
   ];
@@ -351,20 +351,6 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
       source = ./ranger;
       recursive = true;
     };
-  } // lib.optionalAttrs private {
-    # Root loads host preferences after the repository rc files.
-    "root/bash-session.sh".text = desktopBash + ''
-      [[ $- == *i* ]] || return 0
-
-      HISTFILESIZE=${toString config.programs.bash.historyFileSize}
-      HISTSIZE=${toString config.programs.bash.historySize}
-      ${lib.concatMapStringsSep "\n" (option:
-        if lib.hasPrefix "-" option
-        then "shopt -u ${lib.removePrefix "-" option}"
-        else "shopt -s ${option}"
-      ) config.programs.bash.shellOptions}
-      ${config.programs.bash.initExtra}
-    '';
   } // lib.optionalAttrs desktop {
     "mpv/input.conf".text = ''
       WHEEL_UP add volume 5
@@ -372,10 +358,6 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
     '';
 
     "x-cinnamon-mimeapps.list".text = cinnamon.mimeApps;
-    "xdg-terminals.list".text = lib.concatStringsSep "\n" (lib.unique [
-      desktopDefaults.apps.terminal.desktopId
-      desktopDefaults.apps.terminal-fallback.desktopId
-    ]) + "\n";
 
   } // lib.optionalAttrs (desktop && conky.enable) {
     "autostart/conky.desktop".text = conky.desktopEntry;
