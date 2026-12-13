@@ -23,6 +23,9 @@ source. Its session, patched Muffin and Nemo, and GSettings overrides use
 that package set so the main nixpkgs input can advance independently.
 Read the shared Cinnamon settings from the active NixOS module's option path.
 
+Use `yhwhs-sacred-landfill/yhwh-monolith` for the pinned YHWH Electron desktop
+package in `desktops/yhwh.nix`. Its build uses the bundled `src/yhwh-default`.
+
 Package external kernel modules with `config.boot.kernelPackages.callPackage`
 and register them in `boot.extraModulePackages`. Pin their sources so each
 machine can build them against its selected kernel. Keep the Rubberhose

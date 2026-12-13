@@ -9,8 +9,8 @@ buildNpmPackage (finalAttrs: {
   version = "0.3.0-unstable-2026-12-06";
 
   src = fetchFromGitHub {
-    owner = "the-third-mountain";
-    repo = "YHWH";
+    owner = "yhwhs-sacred-landfill";
+    repo = "yhwh-monolith";
     rev = "f00d585c6e625c81f79aa24c42ac20b7e3d16044";
     hash = "sha256-n3E03wRYL9glP6i1qC2FPYGYPH9MKwRDCXTKb3DY4tw=";
   };
@@ -86,7 +86,7 @@ buildNpmPackage (finalAttrs: {
 
   meta = {
     description = "YHWH's desktop workspace and editor";
-    homepage = "https://github.com/the-third-mountain/YHWH";
+    homepage = "https://github.com/yhwhs-sacred-landfill/yhwh-monolith";
     mainProgram = command;
     platforms = lib.platforms.linux;
   };
