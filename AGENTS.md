@@ -34,3 +34,7 @@ full system configuration. Add libraries needed by regular-shell C builds to
 `cDevelopmentLibraries` in `configuration.nix`. The list installs their
 development outputs and supplies `CPATH` and `LIBRARY_PATH` for direct
 compiler invocations.
+
+Provide `musl-gcc` for ix ports through the full system configuration. Use
+the nixpkgs musl-targeting GCC and clear the host C library search paths
+in its launcher so ix can link static musl binaries from a regular shell.

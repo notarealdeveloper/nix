@@ -90,6 +90,11 @@ let
     '';
   });
 
+  muslGcc = pkgs.writeShellScriptBin "musl-gcc" ''
+    unset CPATH LIBRARY_PATH
+    exec ${lib.getExe pkgs.pkgsCross.musl64.stdenv.cc} "$@"
+  '';
+
   bookFontPackages = with pkgs; [
     noto-fonts                  # hebrew, telugu, arabic, egypt, phoenician, imperial aramaic
     noto-fonts-cjk-sans         # chinese, japanese, korean
@@ -191,6 +196,7 @@ in
     bison
     flex
     clang
+    muslGcc
     meson
     ccache
     gnum4

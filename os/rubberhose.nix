@@ -5,8 +5,8 @@ let
   src = pkgs.fetchFromGitHub {
     owner = "old-world-code";
     repo = "rubberhose";
-    rev = "f2e295699ec9bb3ad01b35e14aa3d154913a741e";
-    hash = "sha256-Gtl60XEEmBPuzUwnYvYs7Z/L17SyQXZxzhBDiQuv0XM=";
+    rev = "ee2f165bccc619e8ae15503574bf1053a534214f";
+    hash = "sha256-at4Cicm0J2lynQIwJNeOE8zryJlkR65jK2sD3DtqL+k=";
   };
 
   hose = pkgs.stdenv.mkDerivation {
@@ -14,12 +14,15 @@ let
     inherit version src;
 
     nativeBuildInputs = with pkgs; [ makeWrapper pkg-config ];
-    buildInputs = [ pkgs.openssl ];
+    buildInputs = [ pkgs.bash pkgs.openssl ];
     dontConfigure = true;
 
     makeFlags = [ "PREFIX=${placeholder "out"}" ];
     postInstall = ''
       wrapProgram "$out/bin/hose" --prefix PATH : ${lib.makeBinPath [ pkgs.e2fsprogs pkgs.cryptsetup ]}
+      wrapProgram "$out/bin/rubberhose" --prefix PATH : ${
+        lib.makeBinPath [ pkgs.coreutils config.systemd.package pkgs.util-linux ]
+      }
     '';
   };
 
