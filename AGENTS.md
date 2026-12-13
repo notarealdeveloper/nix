@@ -25,7 +25,9 @@ Read the shared Cinnamon settings from the active NixOS module's option path.
 
 Package external kernel modules with `config.boot.kernelPackages.callPackage`
 and register them in `boot.extraModulePackages`. Pin their sources so each
-machine can build them against its selected kernel.
+machine can build them against its selected kernel. Keep the Rubberhose
+kernel module and the `hose` command on the same source pin in
+`os/rubberhose.nix`.
 
 Expose `pkg-config` metadata through the standard profile directories in the
 full system configuration. Add libraries needed by regular-shell C builds to

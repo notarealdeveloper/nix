@@ -1,24 +1,38 @@
-{ config, ... }:
+{ config, lib, pkgs, ... }:
 
 let
+  version = "unstable-2026-12-12";
+  src = pkgs.fetchFromGitHub {
+    owner = "old-world-code";
+    repo = "rubberhose";
+    rev = "f2e295699ec9bb3ad01b35e14aa3d154913a741e";
+    hash = "sha256-Gtl60XEEmBPuzUwnYvYs7Z/L17SyQXZxzhBDiQuv0XM=";
+  };
+
+  hose = pkgs.stdenv.mkDerivation {
+    pname = "rubberhose";
+    inherit version src;
+
+    nativeBuildInputs = with pkgs; [ makeWrapper pkg-config ];
+    buildInputs = [ pkgs.openssl ];
+    dontConfigure = true;
+
+    makeFlags = [ "PREFIX=${placeholder "out"}" ];
+    postInstall = ''
+      wrapProgram "$out/bin/hose" --prefix PATH : ${lib.makeBinPath [ pkgs.e2fsprogs pkgs.cryptsetup ]}
+    '';
+  };
+
   # Use the selected kernel's headers and toolchain for the external module.
-  rubberhose = config.boot.kernelPackages.callPackage (
+  rubberhoseModule = config.boot.kernelPackages.callPackage (
     {
       stdenv,
-      fetchFromGitHub,
       kernel,
       kernelModuleMakeFlags,
     }:
     stdenv.mkDerivation {
       pname = "rubberhose-kmod";
-      version = "unstable-2026-12-12";
-
-      src = fetchFromGitHub {
-        owner = "old-world-code";
-        repo = "rubberhose";
-        rev = "780e7284c65890f4236b944e041d177add01c6d7";
-        hash = "sha256-ho7Ra297vDLlyRFbUlMAGqrWYn8ySF31vyHc/Ibnr0E=";
-      };
+      inherit version src;
 
       nativeBuildInputs = kernel.moduleBuildDependencies;
       hardeningDisable = [ "pic" ];
@@ -41,6 +55,7 @@ let
   ) { };
 in
 {
-  boot.extraModulePackages = [ rubberhose ];
+  environment.systemPackages = [ hose ];
+  boot.extraModulePackages = [ rubberhoseModule ];
   boot.kernelModules = [ "nbd" "rubberhose" ];
 }
