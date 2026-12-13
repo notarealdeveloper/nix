@@ -61,6 +61,7 @@ let
   cDevelopmentLibraries = with pkgs; [
     bzip2
     curl
+    elfutils
     expat
     gdbm
     libffi
@@ -188,6 +189,7 @@ in
     # build
     nasm
     bison
+    flex
     clang
     meson
     ccache
