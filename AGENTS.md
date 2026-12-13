@@ -17,3 +17,7 @@ behavior and record the difference in
 Add only intentional preferences, such as ones set in a setup script, Nix
 module, or a relevant dconf setting. Keep the editable files short and
 line-oriented. Use [reference/setup](reference/setup) for migration history.
+
+Package external kernel modules with `config.boot.kernelPackages.callPackage`
+and register them in `boot.extraModulePackages`. Pin their sources so each
+machine can build them against its selected kernel.

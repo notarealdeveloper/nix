@@ -81,7 +81,10 @@ in
 {
 
   # flake.nix also imports os/binnamon.nix for full native laptop builds.
-  imports = [ ./configuration-stage-one.nix ];
+  imports = [
+    ./configuration-stage-one.nix
+    ./os/rubberhose.nix
+  ];
 
   hardware.graphics.extraPackages = lib.optionals (config.networking.hostName == "turing") [
     pkgs.intel-media-driver
