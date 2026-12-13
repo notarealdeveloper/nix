@@ -25,3 +25,8 @@ that package set so the main nixpkgs input can advance independently.
 Package external kernel modules with `config.boot.kernelPackages.callPackage`
 and register them in `boot.extraModulePackages`. Pin their sources so each
 machine can build them against its selected kernel.
+
+Expose `pkg-config` metadata through the standard profile directories in the
+full system configuration. Add a library's development output to
+`environment.systemPackages` when its headers and `.pc` files are needed for
+builds from a regular shell.

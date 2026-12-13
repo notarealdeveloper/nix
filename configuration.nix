@@ -470,6 +470,12 @@ in
     cdrtools
   ];
 
+  environment.pathsToLink = [ "/share/pkgconfig" ];
+  environment.profileRelativeSessionVariables.PKG_CONFIG_PATH = [
+    "/lib/pkgconfig"
+    "/share/pkgconfig"
+  ];
+
   fonts = {
 
     packages = bookFontPackages;
