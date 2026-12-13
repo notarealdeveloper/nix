@@ -33,7 +33,8 @@ Expose `pkg-config` metadata through the standard profile directories in the
 full system configuration. Add libraries needed by regular-shell C builds to
 `cDevelopmentLibraries` in `configuration.nix`. The list installs their
 development outputs and supplies `CPATH` and `LIBRARY_PATH` for direct
-compiler invocations.
+compiler invocations. Take the C library for the default Python from the
+interpreter behind its `withPackages` environment so both use the same version.
 
 Provide `musl-gcc` for ix ports through the full system configuration. Use
 the nixpkgs musl-targeting GCC and clear the host C library search paths

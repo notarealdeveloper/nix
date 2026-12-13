@@ -72,6 +72,7 @@ let
     ncurses
     openssl
     pcre2
+    python314.python
     readline
     sqlite
     tk
