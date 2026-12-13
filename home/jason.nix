@@ -19,6 +19,18 @@ let
   inherit (src) nix exec personal lord root;
   inherit (src) secret legacy;
 
+  cloneRepositories = lib.concatMapStringsSep "\n" ({ src, dst }:
+    let destination = lib.escapeShellArg dst;
+    in ''
+      if [[ ! -d ${destination} ]]; then
+        if [[ -e ${destination} || -L ${destination} ]]; then
+          warnEcho ${lib.escapeShellArg "Skipping clone into ${dst} because the path is occupied"} >&2
+        elif ! GIT_TERMINAL_PROMPT=0 run ${lib.getExe pkgs.git} clone -- ${lib.escapeShellArgs [ src dst ]}; then
+          warnEcho ${lib.escapeShellArg "Could not clone into ${dst}"} >&2
+        fi
+      fi
+    '');
+
   link = config.lib.file.mkOutOfStoreSymlink;
   desktopDefaults = import ../desktops/defaults.nix { inherit lib; };
   appearance = import ../desktops/appearance.nix { inherit pkgs; };
@@ -132,29 +144,8 @@ in {
 
   home.activation = {
 
-    # git clone public repos
-    clonePublic = lib.hm.dag.entryAfter ["writeBoundary" "installPackages"] ''
-
-      export PATH="${pkgs.git}/bin:$PATH"
-      export GIT_TERMINAL_PROMPT=0
-      mkdir -p "${config.home.homeDirectory}/src"
-
-      if [ ! -d "${nix.dst}" ]; then
-        git clone "${nix.src}" "${nix.dst}"
-      fi
-
-      if [ ! -d "${lord.dst}" ]; then
-        git clone "${lord.src}" "${lord.dst}"
-      fi
-
-      if [ ! -d "${exec.dst}" ]; then
-        git clone "${exec.src}" "${exec.dst}"
-      fi
-
-      if [ ! -d "${personal.dst}" ]; then
-        git clone "${personal.src}" "${personal.dst}"
-      fi
-    '';
+    clonePublic = lib.hm.dag.entryAfter ["writeBoundary" "installPackages"]
+      (cloneRepositories [ nix lord exec personal ]);
 
     # Root's editable Bash rc must exist before Home Manager links it.
     cloneRoot = lib.mkIf private (lib.hm.dag.entryBetween ["linkGeneration"] ["clonePublic"] ''
@@ -169,24 +160,12 @@ in {
       fi
     '');
 
-    # git clone private repos (conditional)
-    # Authentication failures must not prevent public desktop settings applying.
+    # Try private checkouts after desktop setup.
     clonePrivate = lib.mkIf private (lib.hm.dag.entryAfter
-      (["clonePublic" "linkGeneration"] ++ lib.optionals desktop ["setupCinnamon" "setupGimp"]) ''
-
-      export PATH="${pkgs.git}/bin:${pkgs.gh}/bin:$PATH"
-      export GIT_TERMINAL_PROMPT=0
-      mkdir -p "${config.home.homeDirectory}/src"
-
-      if [ ! -d "${secret.dst}" ]; then
-        git clone "${secret.src}" "${secret.dst}"
-      fi
-
-      if [ ! -d "${legacy.dst}" ]; then
-        git clone "${legacy.src}" "${legacy.dst}"
-      fi
-
-    '');
+      (["clonePublic" "linkGeneration"] ++ lib.optionals desktop ["setupCinnamon" "setupGimp"])
+      (''
+        export PATH="${pkgs.git}/bin:${pkgs.gh}/bin:$PATH"
+      '' + cloneRepositories [ secret legacy ]));
 
     # desktop setup
     setupGnomeTerminal = lib.mkIf desktop (lib.hm.dag.entryAfter ["linkGeneration"] ''

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+
+lordhavemercy -f --verbose << "EOF"
+Fix the pkg-config search path. Or not. Just make libcrypto discoverable to link against, and do that for like, all normal dev C libraries once and for all: jason@turing rubberhose $ make
+Package libcrypto was not found in the pkg-config search path.
+Perhaps you should add the directory containing `libcrypto.pc'
+to the PKG_CONFIG_PATH environment variable
+No package 'libcrypto' found
+make: *** [Makefile:16: .build/hose] Error 1
+EOF

@@ -21,12 +21,14 @@ line-oriented. Use [reference/setup](reference/setup) for migration history.
 Update the Binnamon nixpkgs pin with the Cinnamon baseline of its shell
 source. Its session, patched Muffin and Nemo, and GSettings overrides use
 that package set so the main nixpkgs input can advance independently.
+Read the shared Cinnamon settings from the active NixOS module's option path.
 
 Package external kernel modules with `config.boot.kernelPackages.callPackage`
 and register them in `boot.extraModulePackages`. Pin their sources so each
 machine can build them against its selected kernel.
 
 Expose `pkg-config` metadata through the standard profile directories in the
-full system configuration. Add a library's development output to
-`environment.systemPackages` when its headers and `.pc` files are needed for
-builds from a regular shell.
+full system configuration. Add libraries needed by regular-shell C builds to
+`cDevelopmentLibraries` in `configuration.nix`. The list installs their
+development outputs and supplies `CPATH` and `LIBRARY_PATH` for direct
+compiler invocations.

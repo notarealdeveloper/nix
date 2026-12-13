@@ -11,9 +11,11 @@ let
   });
   cinnamon = binnamonPkgs.cinnamon.override { inherit muffin nemo; };
   sessionRuntime = [ cinnamon cinnamon-screensaver nemo xapp ];
+  # The Cinnamon option moved out of services.xserver on newer NixOS pins.
+  cinnamonConfig = config.services.desktopManager.cinnamon or config.services.xserver.desktopManager.cinnamon;
   settingsOverrides = binnamonPkgs.cinnamon-gsettings-overrides.override {
     inherit cinnamon muffin nemo;
-    inherit (config.services.desktopManager.cinnamon) extraGSettingsOverrides extraGSettingsOverridePackages;
+    inherit (cinnamonConfig) extraGSettingsOverrides extraGSettingsOverridePackages;
   };
   desktop = import ../desktops/cinnamon.nix { inherit pkgs; };
   defaults = import ../desktops/defaults.nix { inherit lib; };

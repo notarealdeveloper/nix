@@ -58,6 +58,37 @@ let
   python314FreeThreading = pythonWithPackages pkgs.python314FreeThreading;
   #python315FreeThreading = pythonWithPackages pkgs.python315FreeThreading;
 
+  cDevelopmentLibraries = with pkgs; [
+    bzip2
+    curl
+    expat
+    gdbm
+    libffi
+    libjpeg_turbo
+    libpng
+    libuuid
+    libxml2
+    ncurses
+    openssl
+    pcre2
+    readline
+    sqlite
+    tk
+    xz
+    zlib
+    zstd
+  ];
+
+  pkgConfigDirs = [ "/lib/pkgconfig" "/share/pkgconfig" ];
+  systemPkgConfigPath = lib.concatMapStringsSep ":" (dir: "/run/current-system/sw${dir}") pkgConfigDirs;
+  systemPkgConfig = pkgs.pkg-config.overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.makeWrapper ];
+    # Use the live system profile even in shells that predate its activation.
+    postFixup = old.postFixup + ''
+      wrapProgram "$out/bin/pkg-config" --set-default PKG_CONFIG_LIBDIR ${lib.escapeShellArg systemPkgConfigPath}
+    '';
+  });
+
   bookFontPackages = with pkgs; [
     noto-fonts                  # hebrew, telugu, arabic, egypt, phoenician, imperial aramaic
     noto-fonts-cjk-sans         # chinese, japanese, korean
@@ -409,32 +440,20 @@ in
       LWP
     ]))
 
-    # compiling python upstream
-    pkg-config
+    # Tools and libraries used when building Python upstream
+    systemPkgConfig
     zlib
-    zlib.dev
     openssl
-    openssl.dev
     bzip2
-    bzip2.dev
     xz
-    xz.dev
     zstd
-    zstd.dev
     libffi
-    libffi.dev
     readline
-    readline.dev
     ncurses
-    ncurses.dev
     gdbm
-    gdbm.dev
     sqlite
-    sqlite.dev
     libuuid
-    libuuid.dev
     tk
-    tk.dev
     tcl
 
     # for fuse google drive mount
@@ -468,13 +487,14 @@ in
 
     # wnix
     cdrtools
-  ];
+  ] ++ map lib.getDev cDevelopmentLibraries;
 
-  environment.pathsToLink = [ "/share/pkgconfig" ];
-  environment.profileRelativeSessionVariables.PKG_CONFIG_PATH = [
-    "/lib/pkgconfig"
-    "/share/pkgconfig"
-  ];
+  environment.pathsToLink = pkgConfigDirs;
+  environment.profileRelativeSessionVariables.PKG_CONFIG_PATH = pkgConfigDirs;
+  environment.sessionVariables = {
+    CPATH = lib.makeIncludePath cDevelopmentLibraries;
+    LIBRARY_PATH = lib.makeLibraryPath cDevelopmentLibraries;
+  };
 
   fonts = {
 
