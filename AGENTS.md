@@ -18,6 +18,10 @@ Add only intentional preferences, such as ones set in a setup script, Nix
 module, or a relevant dconf setting. Keep the editable files short and
 line-oriented. Use [reference/setup](reference/setup) for migration history.
 
+Update the Binnamon nixpkgs pin with the Cinnamon baseline of its shell
+source. Its session, patched Muffin and Nemo, and GSettings overrides use
+that package set so the main nixpkgs input can advance independently.
+
 Package external kernel modules with `config.boot.kernelPackages.callPackage`
 and register them in `boot.extraModulePackages`. Pin their sources so each
 machine can build them against its selected kernel.

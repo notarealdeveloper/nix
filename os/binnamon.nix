@@ -1,19 +1,24 @@
-{ src }:
+{ src, binnamonPkgs }:
 { config, lib, pkgs, ... }:
 
 let
-  inherit (pkgs) cinnamon-session cinnamon-settings-daemon;
-  muffin = pkgs.muffin.overrideAttrs (old: {
+  inherit (binnamonPkgs) cinnamon-screensaver cinnamon-session cinnamon-settings-daemon xapp;
+  muffin = binnamonPkgs.muffin.overrideAttrs (old: {
     patches = old.patches ++ [ ./binnamon/muffin.patch ];
   });
-  nemo = pkgs.nemo.overrideAttrs (old: {
+  nemo = binnamonPkgs.nemo.overrideAttrs (old: {
     patches = old.patches ++ [ ./binnamon/nemo.patch ];
   });
-  cinnamon = pkgs.cinnamon.override { inherit muffin nemo; };
+  cinnamon = binnamonPkgs.cinnamon.override { inherit muffin nemo; };
+  sessionRuntime = [ cinnamon cinnamon-screensaver nemo xapp ];
+  settingsOverrides = binnamonPkgs.cinnamon-gsettings-overrides.override {
+    inherit cinnamon muffin nemo;
+    inherit (config.services.desktopManager.cinnamon) extraGSettingsOverrides extraGSettingsOverridePackages;
+  };
   desktop = import ../desktops/cinnamon.nix { inherit pkgs; };
   defaults = import ../desktops/defaults.nix { inherit lib; };
   conky = import ../desktops/conky.nix { inherit lib pkgs; };
-  recorderPlugins = with pkgs.gst_all_1; [
+  recorderPlugins = with binnamonPkgs.gst_all_1; [
     gst-plugins-base
     gst-plugins-good
   ];
@@ -22,7 +27,7 @@ let
     "${cinnamon-settings-daemon}/etc/xdg/autostart/*.desktop"
     "${pkgs.at-spi2-core}/etc/xdg/autostart/at-spi-dbus-bus.desktop"
     "${pkgs.gnome-keyring}/etc/xdg/autostart/gnome-keyring-*.desktop"
-    "${pkgs.xapp}/etc/xdg/autostart/xapp-sn-watcher.desktop"
+    "${xapp}/etc/xdg/autostart/xapp-sn-watcher.desktop"
     "${pkgs.xdg-user-dirs}/etc/xdg/autostart/xdg-user-dirs.desktop"
   ]
   ++ lib.optional config.services.touchegg.enable "${pkgs.touchegg}/etc/xdg/autostart/touchegg.desktop"
@@ -74,11 +79,12 @@ let
       --set BINNAMON_SCREEN_RECORDER 1 \
       --set CINNAMON_JS "$out/share/binnamon/js" \
       --set DCONF_PROFILE binnamon \
+      --set NIX_GSETTINGS_OVERRIDES_DIR "${settingsOverrides}/share/gsettings-schemas/nixos-gsettings-overrides/glib-2.0/schemas" \
       --set XDG_CURRENT_DESKTOP X-Cinnamon \
       --set XDG_SESSION_DESKTOP binnamon \
       --prefix GST_PLUGIN_PATH_1_0 : "${lib.makeSearchPath "lib/gstreamer-1.0" recorderPlugins}" \
-      --prefix PATH : "$out/bin:${cinnamon}/bin:${nemo}/bin:${pkgs.xprop}/bin" \
-      --prefix XDG_DATA_DIRS : "$out/share:${cinnamon}/share:${nemo}/share"
+      --prefix PATH : "$out/bin:${lib.makeBinPath (sessionRuntime ++ [ pkgs.xprop ])}" \
+      --prefix XDG_DATA_DIRS : "$out/share:${lib.makeSearchPath "share" sessionRuntime}"
   '';
 in
 {
