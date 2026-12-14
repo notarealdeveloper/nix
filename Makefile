@@ -41,3 +41,7 @@ luna:
 	sudo -iu $@ -- home-manager switch -b backup --refresh --flake "github:notarealdeveloper/nix#luna"
 
 .PHONY: default system home check x luna localhost $(LAPTOPS) $(addsuffix -stage-one,$(LAPTOPS)) $(addsuffix -simple,$(LAPTOPS))
+
+
+.PHONY: db
+db: ; @cat -- EDITING.md
