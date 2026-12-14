@@ -21,12 +21,10 @@ lib.mkIf desktop {
     templates = homeDirectory;
   };
 
-  # KDE and QDE start with their own XDG_CONFIG_HOME.
-  xdg.configFile = lib.listToAttrs (lib.concatMap (profile:
-    map (file: lib.nameValuePair "${profile}/${file}" {
+  # KDE starts with its own XDG_CONFIG_HOME.
+  xdg.configFile = lib.listToAttrs (map (file: lib.nameValuePair "kde-x11/${file}" {
       inherit (config.xdg.configFile.${file}) source;
-    }) [ "user-dirs.dirs" "user-dirs.conf" ]
-  ) [ "kde-x11" "qde-x11" ]);
+  }) [ "user-dirs.dirs" "user-dirs.conf" ]);
 
   dconf.settings."org/gnome/gnome-screenshot" = {
     auto-save-directory = "file://${directories.screenshots}";

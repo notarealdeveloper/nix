@@ -118,7 +118,6 @@ in
 
 {
 
-  # flake.nix also imports os/binnamon.nix for full native laptop builds.
   imports = [
     ./configuration-stage-one.nix
     ./os/rubberhose.nix

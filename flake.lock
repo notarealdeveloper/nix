@@ -21,22 +21,6 @@
         "type": "github"
       }
     },
-    "binnamon": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797141986,
-        "narHash": "sha256-9c/9fqXA7SFkBh7iW31gbg7pY04g4s1ix97werM8erY=",
-        "owner": "the-third-mountain",
-        "repo": "benammon",
-        "rev": "d27ab2affb9e26d742c0d90a58197ecabbe7dad1",
-        "type": "github"
-      },
-      "original": {
-        "owner": "the-third-mountain",
-        "repo": "benammon",
-        "type": "github"
-      }
-    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -234,22 +218,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-binnamon": {
-      "locked": {
-        "lastModified": 1796087880,
-        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
-        "type": "github"
-      }
-    },
     "nixpkgs-docs": {
       "locked": {
         "lastModified": 1705957679,
@@ -295,6 +263,22 @@
         "owner": "NixOS",
         "repo": "nixpkgs",
         "rev": "64ac961a07ffd23b52f06ae9f6e6fc84dad7906e",
+        "type": "github"
+      }
+    },
+    "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       }
     },
@@ -355,13 +339,12 @@
     "root": {
       "inputs": {
         "aws-cvpn-client": "aws-cvpn-client",
-        "binnamon": "binnamon",
         "home-manager": "home-manager",
         "llm-agents": "llm-agents",
         "nix-on-droid": "nix-on-droid",
         "nixpkgs": "nixpkgs",
-        "nixpkgs-binnamon": "nixpkgs-binnamon",
-        "nixpkgs-kde-x11": "nixpkgs-kde-x11"
+        "nixpkgs-kde-x11": "nixpkgs-kde-x11",
+        "yhwh-cinnamon": "yhwh-cinnamon"
       }
     },
     "scss-reset": {
@@ -407,6 +390,42 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "yhwh-cinnamon": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_2",
+        "yhwh-nemo": "yhwh-nemo"
+      },
+      "locked": {
+        "lastModified": 1797228333,
+        "narHash": "sha256-N+lOrkq2wHwSVyvmCLGc+g66xFTm9ohTbPiRGRcP1UU=",
+        "owner": "new-human-shell",
+        "repo": "yhwh-cinnamon",
+        "rev": "59e8427516773f5ffc742e746e2681524fe8b5f2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "new-human-shell",
+        "repo": "yhwh-cinnamon",
+        "type": "github"
+      }
+    },
+    "yhwh-nemo": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797227650,
+        "narHash": "sha256-NwSXQaXaEqnPkBKbGzhbkdDj1DzXdGuunWrVgYtJR8k=",
+        "owner": "new-human-shell",
+        "repo": "yhwh-nemo",
+        "rev": "70a921377242f2d6c31ad3fe44ac1881d0de8e02",
+        "type": "github"
+      },
+      "original": {
+        "owner": "new-human-shell",
+        "repo": "yhwh-nemo",
+        "rev": "70a921377242f2d6c31ad3fe44ac1881d0de8e02",
         "type": "github"
       }
     }

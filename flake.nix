@@ -12,13 +12,7 @@
     # Keep the X11 Plasma runtime and its Qt/KDE dependencies on the same pin.
     nixpkgs-kde-x11.url = "github:NixOS/nixpkgs/64ac961a07ffd23b52f06ae9f6e6fc84dad7906e";
 
-    # Benammon's shell uses Cinnamon 6.6.9 and the matching libraries.
-    nixpkgs-binnamon.url = "github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c";
-
-    binnamon = {
-      url = "github:the-third-mountain/benammon";
-      flake = false;
-    };
+    yhwh-cinnamon.url = "github:new-human-shell/yhwh-cinnamon";
 
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
@@ -42,7 +36,7 @@
 
   };
 
-  outputs = { self, nixpkgs, nixpkgs-kde-x11, nixpkgs-binnamon, binnamon, llm-agents, home-manager, nix-on-droid, aws-cvpn-client, ... }:
+  outputs = { self, nixpkgs, nixpkgs-kde-x11, yhwh-cinnamon, llm-agents, home-manager, nix-on-droid, aws-cvpn-client, ... }:
 
   let
 
@@ -70,7 +64,6 @@
       config.allowUnfree = true;
     };
     plasmaPkgs = nixpkgs-kde-x11.legacyPackages.${system};
-    binnamonPkgs = nixpkgs-binnamon.legacyPackages.${system};
 
     # Generated hardware modules can be replaced verbatim after a reinstall.
     # Add a laptop here to give it both a full and a stage-one configuration.
@@ -116,11 +109,9 @@
             ./desktops/common.nix
           ] ++ nixpkgs.lib.optionals (!stageOne) [
             hyprland.system
-            (import ./os/binnamon.nix { src = binnamon; inherit binnamonPkgs; })
-            (import ./os/qde.nix { inherit plasmaPkgs; })
             (import ./os/kde-x11.nix { inherit plasmaPkgs; })
             ./os/lightdm-workspaces.nix
-            { services.desktopManager.qde.enable = true; }
+            { services.displayManager.sessionPackages = [ yhwh-cinnamon.packages.${system}.default ]; }
           ];
         };
       in {

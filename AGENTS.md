@@ -18,10 +18,11 @@ Add only intentional preferences, such as ones set in a setup script, Nix
 module, or a relevant dconf setting. Keep the editable files short and
 line-oriented. Use [reference/setup](reference/setup) for migration history.
 
-Update the Binnamon nixpkgs pin with the Cinnamon baseline of its shell
-source. Its session, patched Muffin and Nemo, and GSettings overrides use
-that package set so the main nixpkgs input can advance independently.
-Read the shared Cinnamon settings from the active NixOS module's option path.
+Use the yhwh-cinnamon flake for the YHWH Cinnamon login. It pins the desktop
+runtime and file manager and supplies its own Cinnamon settings defaults.
+Keep the LightDM session menu under /etc/lightdm/desktops. Updating that menu
+must preserve graphical logins. Standard Cinnamon stays the default seat
+session. Use a dry activation to check service restarts before a live switch.
 
 Use `yhwhs-sacred-landfill/yhwh-monolith` for the pinned YHWH Electron desktop
 package in `desktops/yhwh.nix`. Its build uses the bundled `src/yhwh-default`.

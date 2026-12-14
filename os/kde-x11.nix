@@ -13,7 +13,7 @@ in
     })
   ];
 
-  # The KDE and QDE lockers load PAM modules inside the pinned Plasma runtime.
+  # The KDE locker loads PAM modules inside the pinned Plasma runtime.
   security.pam.services.kde = {
     fprintAuth = false;
     p11Auth = false;

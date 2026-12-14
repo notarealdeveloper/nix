@@ -341,8 +341,6 @@ dconf load /org/cinnamon/desktop/keybindings/ <<- EOF
 EOF
 
 # TODO(YHWH): Define this shortcut once in YHWH and export it to the desktops.
-# Cinnamon and Binnamon share the dconf user database. QDE and Plasma also
-# share a shortcut directory, even though QDE uses a separate config directory.
 repo_dir=$(dirname -- "$(dirname -- "$(realpath -- "$0")")")
 kde_shortcuts=${XDG_DATA_HOME:-"$HOME/.local/share"}/kglobalaccel
 yhwh_keys=${YHWH_CONFIG_HOME:-"${XDG_CONFIG_HOME:-"$HOME/.config"}/yhwh"}/etc/keys/ctrl/alt/shift

@@ -62,7 +62,7 @@ let
     restart-desktop = "re cinnamon";
     restart-file-manager = if apps.file-manager.command == "nemo" then "re nemo" else null;
     restart-system-monitor =
-      if lib.any (name: builtins.elem name defaults.systemMonitor.sessions) [ "cinnamon" "binnamon" ]
+      if lib.any (name: builtins.elem name defaults.systemMonitor.sessions) [ "cinnamon" "yhwh-cinnamon" ]
       then defaults.commandFor apps "restart-system-monitor"
       else null;
   };
@@ -81,7 +81,6 @@ let
     binding = [ "<Primary><Shift>b" ];
     command = "ghostty --maximize=true";
   };
-  maximizedTerminalPath = "${keybindingPath}/custom-keybindings/${maximizedTerminalBinding.id}";
   customBindings = sharedCustomBindings ++ [ maximizedTerminalBinding ];
   bindingSettings = lib.listToAttrs (map ({ id, ... }@binding:
     lib.nameValuePair "${keybindingPath}/custom-keybindings/${id}" (removeAttrs binding [ "id" ])
@@ -275,18 +274,6 @@ let
 in
 {
   inherit dconf;
-
-  binnamonDconf = lib.recursiveUpdate dconf {
-    "${maximizedTerminalPath}".binding = stringArray [ ];
-    "org/cinnamon/desktop/wm/preferences" = {
-      num-workspaces = gvariant.mkInt32 4;
-      theme = "Mint-Y";
-    };
-  } // lib.optionalAttrs (!appearance.pillarInterface) {
-    "org/cinnamon/theme".name = "Mint-Y-Dark-Aqua";
-  };
-  # Benammon handles this chord in its workspace, above the shared user settings.
-  binnamonDconfLocks = [ "/${maximizedTerminalPath}/binding" ];
 
   mimeApps = defaults.mimeApps apps;
 

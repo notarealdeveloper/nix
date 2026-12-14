@@ -121,7 +121,7 @@ let
   systemMonitor = typed (settings ../etc/system-monitor) {
     enabled = boolean;
     program = name: choice name [ "conky" ];
-    sessions = name: value: map (choice name [ "cinnamon" "binnamon" "kde" "qde" "hyprland" ]) (words value);
+    sessions = name: value: map (choice name [ "cinnamon" "yhwh-cinnamon" "kde" "hyprland" ]) (words value);
     position = name: choice name [ "top-left" "top-right" "bottom-left" "bottom-right" ];
     margin-horizontal = integer;
     margin-vertical = integer;

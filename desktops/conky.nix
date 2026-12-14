@@ -22,7 +22,6 @@ let
       export PATH=${lib.makeBinPath (with pkgs; [ coreutils util-linux procps iproute2 gawk ])}:$PATH
       session="''${XDG_SESSION_DESKTOP:-''${DESKTOP_SESSION:-}}"
       case "$session" in
-        binnamon-session) session=binnamon ;;
         X-Cinnamon|x-cinnamon) session=cinnamon ;;
         plasma|plasma-x11) session=kde ;;
       esac

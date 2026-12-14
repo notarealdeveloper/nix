@@ -1,8 +1,9 @@
 # Desktop preferences
 
 These files are the OS- and desktop-independent source for intentional
-preferences. Nix compiles them into native settings for Cinnamon, Benammon,
-KDE Plasma, QDE, and Hyprland. The adapters live under [desktops](../desktops).
+preferences. Nix compiles them into native settings for Cinnamon, KDE Plasma,
+and Hyprland. The adapters live under [desktops](../desktops). YHWH Cinnamon
+ships its desktop defaults with the fork and uses the shared XDG user folders.
 Each desktop keeps its existing settings and shortcuts where these files leave
 them unspecified.
 Keep native schema and widget IDs in those adapters. The original setup scripts
@@ -34,7 +35,7 @@ out and back in for settings applied at desktop startup, including Plasma
 shortcuts and Conky.
 
 Pillar of Fire is the default interface theme. Its palette and styles
-supply GTK 2–4 and the Cinnamon shell, including Benammon. KDE and QDE use the
+supply GTK 2–4 and the Cinnamon shell. KDE uses the
 palette with Breeze on Qt 6.
 Hyprland uses the GTK theme for applications and the palette for Waybar.
 Cinnamon lists Pillar of Fire as Mixed, and gedit's Classic scheme uses a light
@@ -46,7 +47,7 @@ Circle supplying additional icons. The icon theme is named
 Pillar of Fire in its metadata. Cinnamon's advanced icon chooser shows the
 directory name `PillarOfFire`. [Icon sources](icons/PillarOfFire)
 
-- Cinnamon and Benammon use the final F9 screenshot bindings from the old dconf
+- Cinnamon uses the final F9 screenshot bindings from the old dconf
   script. The `Super+E` and `Super+I` bindings switch input methods across
   desktops. Use `Alt+Shift+E` for the file manager and `Ctrl+Alt+B` for the terminal.
 - The panel uses each desktop's available applets. Waybar folds app status into
@@ -55,8 +56,7 @@ directory name `PillarOfFire`. [Icon sources](icons/PillarOfFire)
   and Thunar apply supported file-manager preferences and use their own toolbars.
 - Hyprland's minimize action sends a window to a scratchpad. Show desktop switches
   to an empty workspace on the active monitor. The modifier-only screenshot chord
-  works in Cinnamon and Benammon, where workspace shortcuts apply to existing
+  works in Cinnamon, where workspace shortcuts apply to existing
   workspaces.
 - Conky starts in Cinnamon by default. Set `sessions` to any combination of
-  `cinnamon binnamon kde qde hyprland` to change where it starts. The `binnamon`
-  session ID selects Benammon.
+  `cinnamon yhwh-cinnamon kde hyprland` to change where it starts.
