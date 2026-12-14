@@ -31,9 +31,17 @@ let
   ])));
 in
 {
-  environment.systemPackages = selectedPackages ++ [ (pkgs.callPackage ./yhwh.nix { }) ]
+  environment.systemPackages = selectedPackages ++ [
+    pkgs.wnix
+    pkgs.kdePackages.kpmcore
+    (pkgs.callPackage ./yhwh.nix { })
+  ]
     ++ appearance.packages
     ++ lib.optional conky.enable conky.package;
+
+  # Ark's Calamares partition page uses the KPMCore system service.
+  services.dbus.packages = [ pkgs.kdePackages.kpmcore ];
+  security.polkit.enablePkexecWrapper = true;
 
   environment.sessionVariables = defaults.sessionVariables;
   environment.etc."xdg/autostart/conky.desktop" = lib.mkIf conky.enable {

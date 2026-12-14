@@ -7,6 +7,8 @@ final: prev:
 
   weatherspect = prev.callPackage ./weatherspect.nix { };
 
+  wnix = prev.callPackage ./wnix/ark/package.nix { };
+
   #kdePackages.kdenlive = prev.kdePackages.kdenlive.overrideAttrs (old: {
   #  nativeBuildInputs = (old.nativeBuildInputs or []) ++ [ final.makeWrapper ];
   #  postInstall = (old.postInstall or "") + ''

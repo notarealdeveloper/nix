@@ -26,7 +26,7 @@ conky.text = [=[
 ${if_existing ~/.face}${image ~/.face -p 0,20 -s 30x30}${endif}
 ${color grey}${alignc}${time %a %b %e, %l:%M %p}
 ${color lightblue}     ${execi 300 command -v temperature >/dev/null && temperature}
-${color lightgreen}${alignr}The definition of insanity is
+${color lightgreen}${alignr}The definition of sanity is.
 ${color lightblue}$hr
 ${if_existing /sys/class/power_supply/BAT0}${battery BAT0} ${battery_bar 4 BAT0}
 ${endif}Memory: ${color lightgreen}${memperc}% ${membar 4}
