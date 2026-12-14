@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Wnix Installer
+Name=Wnix
 GenericName=System Installer
-Comment=Install Wnix with Ark
+Comment=Doubleunix.
 Exec=wnix-ark
 Icon=wnix-installer
 Terminal=false

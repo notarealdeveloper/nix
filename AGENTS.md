@@ -14,6 +14,19 @@ in the adapters. When a desktop lacks an equivalent, use its closest reasonable
 behavior and record the difference in
 [etc/README.md](etc/README.md).
 
+Keep the full-screen screenshot keys in `etc/keybindings`. Both Cinnamon
+sessions and Plasma must run `gnome-screenshot` for this action. Install it
+in the desktop system profile so it is also available from the shell. Apply
+the shared keys to YHWH Cinnamon through its `yhwh_cinnamon` dconf database.
+Hyprland uses `grim` for Wayland capture.
+
+Keep Ctrl+Alt free of modifier-only actions so Linux virtual console
+switching can receive Ctrl+Alt with a function key.
+
+Run Hyprland's user-command shortcuts in noninteractive Bash with the Home
+Manager session environment and `~/.bashrc`. Preserve the compositor's
+display environment and keep its native actions independent of shell startup.
+
 Add only intentional preferences, such as ones set in a setup script, Nix
 module, or a relevant dconf setting. Keep the editable files short and
 line-oriented. Use [reference/setup](reference/setup) for migration history.
@@ -47,4 +60,6 @@ in its launcher so ix can link static musl binaries from a regular shell.
 Install Ark as the `wnix` package. Keep its source snapshot in the overlay
 in sync with `new-human-shell/wnix` using `make update-wnix`. Pass
 `WNIX_SOURCE=/path/to/wnix` when the checkouts are in separate workspaces.
-Keep the Wnix Installer panel entry in the Cinnamon adapter.
+Keep the Wnix panel entry in the Cinnamon adapter.
+Use the XP installer artwork for the ix preview launcher. Match its
+`StartupWMClass` to the xterm class used by ix's `make db-run`.

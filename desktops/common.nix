@@ -32,6 +32,7 @@ let
 in
 {
   environment.systemPackages = selectedPackages ++ [
+    pkgs.gnome-screenshot
     pkgs.wnix
     pkgs.kdePackages.kpmcore
     (pkgs.callPackage ./yhwh.nix { })

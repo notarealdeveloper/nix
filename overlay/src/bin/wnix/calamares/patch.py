@@ -39,6 +39,10 @@ substitute(settings, [
 
 # Brand the installer while preserving localization, including stock translated
 # strings that use the product name from the branding component.
+substitute(branding, [
+    ('    productIcon:         "nixos-logomark-default-flat-none.svg"',
+     '    productIcon:         "wnix-installer.svg"'),
+])
 text = branding.read_text(encoding="utf-8")
 text = re.sub(
     r"^(\s*(?:productName|shortProductName|versionedName|shortVersionedName|bootloaderEntryName))\s*:.*$",

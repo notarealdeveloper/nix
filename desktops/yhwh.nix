@@ -69,6 +69,7 @@ buildNpmPackage (finalAttrs: {
     (makeDesktopItem {
       name = lib.removeSuffix ".desktop" desktopId;
       desktopName = name;
+      comment = "It is what it is.";
       exec = "${command} --desktop-launch";
       inherit icon;
       categories = [ "Utility" "TextEditor" ];

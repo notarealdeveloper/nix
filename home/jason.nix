@@ -141,6 +141,7 @@ in {
     gtk4.theme = if appearance.pillarInterface then { inherit (appearance.gtk) name; } else null;
   };
   dconf.settings = lib.mkIf desktop cinnamon.dconf;
+  dconf.databases.yhwh_cinnamon = lib.mkIf desktop cinnamon.yhwhDconf;
 
   home.activation = {
 
@@ -248,8 +249,25 @@ ${xmlFamilies ([ "Noto Sans Mono" ] ++ notoSansFallbacks)}
     (lib.mkIf desktop {
       # ~/.local/share/icons
       ".local/share/icons/Numix-Circle/scalable/apps/obsidian.png".source = ./icons/obsidian.png;
+      ".local/share/icons/hicolor/scalable/apps/ix.svg" = lib.mkIf private {
+        source = link "${root.dst}/src/new-human-shell/xp/gui/branding/xp/ix.svg";
+      };
 
       # ~/.local/share/applications
+      ".local/share/applications/ix.desktop" = lib.mkIf private {
+        text = ''
+          [Desktop Entry]
+          Type=Application
+          Name=ix
+          Comment=The second coming of unix.
+          Exec=make db-run
+          Path=${root.dst}/src/new-human-shell/ix
+          Icon=ix
+          StartupWMClass=ix
+          Categories=System;Emulator;
+        '';
+      };
+
       ".local/share/applications/chatgpt.desktop".text = ''
         [Desktop Entry]
         Name=ChatGPT

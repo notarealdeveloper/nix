@@ -3,7 +3,8 @@
 These files are the OS- and desktop-independent source for intentional
 preferences. Nix compiles them into native settings for Cinnamon, KDE Plasma,
 and Hyprland. The adapters live under [desktops](../desktops). YHWH Cinnamon
-ships its desktop defaults with the fork and uses the shared XDG user folders.
+ships its desktop defaults with the fork and uses the shared full-screen
+screenshot keys and XDG user folders.
 Each desktop keeps its existing settings and shortcuts where these files leave
 them unspecified.
 Keep native schema and widget IDs in those adapters. The original setup scripts
@@ -27,7 +28,8 @@ Blank lines and lines starting with `#` are ignored. Built-in app IDs include
 `thunar`, `vim`, `gedit`, `obsidian`, and `yhwh`. To register another installed
 app, add a line such as `app.vivaldi = vivaldi-stable vivaldi-stable.desktop`,
 then use `vivaldi` as the role value or a launcher. `run` shortcuts that call
-personal helpers still use the commands from the login PATH.
+personal helpers use the login PATH. In Hyprland they run in noninteractive
+Bash with the Home Manager session environment and `~/.bashrc`.
 
 Use `make check` to evaluate both laptops and their stage-one configurations.
 Apply the normal NixOS or Home Manager configuration to pick up edits. Sign
@@ -47,16 +49,20 @@ Circle supplying additional icons. The icon theme is named
 Pillar of Fire in its metadata. Cinnamon's advanced icon chooser shows the
 directory name `PillarOfFire`. [Icon sources](icons/PillarOfFire)
 
-- Cinnamon uses the final F9 screenshot bindings from the old dconf
-  script. The `Super+E` and `Super+I` bindings switch input methods across
-  desktops. Use `Alt+Shift+E` for the file manager and `Ctrl+Alt+B` for the terminal.
+- `F9` and `Print` take a full-screen screenshot. Both Cinnamon sessions and
+  KDE use `gnome-screenshot`. Hyprland uses `grim` for native Wayland capture.
+- `Alt+Shift+F9` copies the focused window. Use `Ctrl+Alt` with a function
+  key to switch to the corresponding Linux virtual console.
+- The `Super+E` and `Super+I` bindings switch input methods across desktops.
+  Use `Alt+Shift+E` for the file manager and `Ctrl+Alt+B` for the terminal.
+- Hyprland's `Alt+Tab` and `Alt+Shift+Tab` cycle windows on the current
+  workspace. `Alt+F2` runs a command and `Alt+F4` closes the focused window.
+  Tapping either Super key opens the application menu.
 - The panel uses each desktop's available applets. Waybar folds app status into
   its tray and omits applets without equivalents. Plasma displays the date and
   time in separate fields. Nemo supports the full toolbar selection. Dolphin
   and Thunar apply supported file-manager preferences and use their own toolbars.
 - Hyprland's minimize action sends a window to a scratchpad. Show desktop switches
-  to an empty workspace on the active monitor. The modifier-only screenshot chord
-  works in Cinnamon, where workspace shortcuts apply to existing
-  workspaces.
+  to an empty workspace on the active monitor.
 - Conky starts in Cinnamon by default. Set `sessions` to any combination of
   `cinnamon yhwh-cinnamon kde hyprland` to change where it starts.

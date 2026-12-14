@@ -85,7 +85,7 @@ let
     };
 
   keyRows = map (assignment ../etc/keybindings) (lines ../etc/keybindings);
-  binding = { name, value }:
+  parseBinding = { name, value }:
     let
       parts = splitString "+" name;
       modifiers = lib.init parts;
@@ -96,7 +96,9 @@ let
       "etc/keybindings: invalid shortcut ${name} = ${value}";
     assert unique "modifier in ${name}" modifiers;
     { chord = name; inherit modifiers key; action = value; };
-  bindings = map binding (filter (entry: entry.name != "none") keyRows);
+  bindingKey = item: lib.concatStringsSep "+"
+    (lib.sort builtins.lessThan item.modifiers ++ [ (lib.toLower item.key) ]);
+  bindings = map parseBinding (filter (entry: entry.name != "none") keyRows);
 
   panel = lines ../etc/panel/launchers;
   applets = map (line:
@@ -150,6 +152,7 @@ let
           "sh -c " + lib.escapeShellArg
             "if command -v ${command "terminal"} >/dev/null 2>&1; then exec ${command "terminal"} \"$@\"; fi; exec ${command "terminal-fallback"} \"$@\"" + " terminal";
         open-file-manager = command "file-manager";
+        open-maximized-ghostty = "ghostty --maximize=true";
         open-obsidian = command "obsidian";
         open-settings = command "settings";
       };
@@ -201,9 +204,8 @@ in
     GEDITOR = selectedApps.graphical-editor.command;
   };
   commandFor = launch;
-  bindings = assert unique "shortcut" (map (item:
-    lib.concatStringsSep "+" (lib.sort builtins.lessThan item.modifiers ++ [ (lib.toLower item.key) ])
-  ) bindings); bindings;
+  inherit parseBinding bindingKey;
+  bindings = assert unique "shortcut" (map bindingKey bindings); bindings;
   disabledBindings = map (entry: entry.value) (filter (entry: entry.name == "none") keyRows);
 
   fileManager = typed (settings ../etc/file-manager) {

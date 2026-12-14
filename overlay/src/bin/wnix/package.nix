@@ -36,6 +36,7 @@
 }:
 
 let
+  icon = callPackage ./icon.nix { };
   logo = callPackage ./logo.nix { };
   source = lib.cleanSource ./.;
   nixpkgs = lib.cleanSource path;
@@ -85,6 +86,7 @@ let
       cp ${./calamares/checkout.conf} "$settings/modules/checkout.conf"
       cp ${./calamares/repository.qml} "$branding/notesqml@repository.qml"
       cp ${logo} "$branding/ark.png"
+      cp ${./wnix-installer.svg} "$branding/wnix-installer.svg"
     '';
   });
 
@@ -167,7 +169,7 @@ runCommand "wnix" {
   ln -s ${lib.getExe launcher} "$out/bin/wnix-ark"
   ln -s ${lib.getExe terminal} "$out/bin/wnix-install"
   install -Dm644 ${./wnix-installer.desktop} "$out/share/applications/wnix-installer.desktop"
-  install -Dm644 ${logo} "$out/share/icons/hicolor/512x512/apps/wnix-installer.png"
+  cp -R ${icon}/share/icons "$out/share/"
   ${if graphical then ''
     install -Dm644 ${policy} "$out/share/polkit-1/actions/org.wnix.ark.policy"
   '' else ''

@@ -40,11 +40,12 @@ Super+I = run im i
 Super+O = run im o
 
 F9 = screenshot-screen
+Print = screenshot-screen
 Ctrl+F9 = screenshot-screen-copy
 Shift+F9 = screenshot-area
 Ctrl+Shift+F9 = screenshot-area-copy
 Alt+F9 = screenshot-window
-Ctrl+Alt_L = screenshot-window-copy
+Alt+Shift+F9 = screenshot-window-copy
 Ctrl+Alt+J = decrease-opacity
 Ctrl+Alt+K = increase-opacity
 Ctrl+Alt+Space = minimize-window
@@ -83,6 +84,8 @@ Super+Shift+7 = move-to-workspace-7
 Super+Shift+8 = move-to-workspace-8
 Super+Shift+9 = move-to-workspace-9
 Super+Shift+0 = move-to-workspace-10
+
+Ctrl+Shift+B = open-maximized-ghostty
 
 # Clear desktop defaults for these actions.
 none = builtin-terminal

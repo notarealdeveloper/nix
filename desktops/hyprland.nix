@@ -20,6 +20,29 @@ let
       thunarSelected = apps."file-manager".desktopId == "thunar.desktop";
       launch = app: "${pkgs.gtk3}/bin/gtk-launch ${lib.escapeShellArg app.desktopId}";
       hyprctl = "${pkgs.hyprland}/bin/hyprctl";
+      shortcutRunner = pkgs.writeScript "hyprland-shortcut" ''
+        #!${lib.getExe pkgs.bashInteractive}
+        shortcut_command=$1
+        source ${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh
+        # Keep the compositor's XWayland connection when the Bash rc sets X11 defaults.
+        session_display=''${DISPLAY-}
+        session_xauthority=''${XAUTHORITY-}
+        if [[ -r "$HOME/.bashrc" ]]; then
+          source "$HOME/.bashrc"
+        fi
+        if [[ -n "$session_display" ]]; then
+          export DISPLAY="$session_display"
+        else
+          unset DISPLAY
+        fi
+        if [[ -n "$session_xauthority" ]]; then
+          export XAUTHORITY="$session_xauthority"
+        else
+          unset XAUTHORITY
+        fi
+        shopt -s expand_aliases
+        eval -- "$shortcut_command"
+      '';
       terminalHere = pkgs.writeShellScript "hyprland-terminal-here" ''
         title=$(${hyprctl} -j activewindow | ${lib.getExe pkgs.jq} -r '.title // ""')
         directory=''${title% - Thunar}
@@ -47,6 +70,11 @@ let
         border=ab7359ff
       '';
       menu = "${lib.getExe pkgs.fuzzel} --config ${menuConfig}";
+      runDialog = pkgs.writeShellScript "hyprland-run-dialog" ''
+        command=$(${menu} --dmenu --prompt-only 'Run: ' </dev/null) || exit 0
+        [[ -n "$command" ]] || exit 0
+        exec ${shortcutRunner} "$command"
+      '';
       settingsMenu = pkgs.writeShellScriptBin settings.command ''
         choice=$(printf '%s\n' Display Sound Network | ${menu} --dmenu --prompt 'Settings: ') || exit 0
         case "$choice" in
@@ -192,6 +220,12 @@ let
       shellDispatcher = command: "hl.dsp.exec_cmd(${builtins.toJSON command})";
       screenshot = mode: copy: shellDispatcher
         ("${lib.getExe pkgs.hyprshot} ${mode}" + lib.optionalString copy " --clipboard-only");
+      cycleWindow = next: ''
+        function()
+          hl.dispatch(hl.dsp.window.cycle_next({ next = ${builtins.toJSON next} }))
+          hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top" }))
+        end
+      '';
       nativeActions = {
         decrease-opacity = "function() adjust_opacity(-0.1) end";
         increase-opacity = "function() adjust_opacity(0.1) end";
@@ -209,11 +243,16 @@ let
         screenshot-area-copy = screenshot "-m region" true;
         screenshot-window = screenshot "-m window -m active" false;
         screenshot-window-copy = screenshot "-m window -m active" true;
-        open-home = shellDispatcher (launch apps."file-manager" + '' "$HOME"'');
+        open-home = shellDispatcher ''${launch apps."file-manager"} "$HOME"'';
         open-terminal-here = shellDispatcher (toString terminalHere);
         application-menu = shellDispatcher menu;
+        run-dialog = shellDispatcher (toString runDialog);
         builtin-terminal = shellDispatcher (launch apps.terminal);
         close-window = "hl.dsp.window.close()";
+        cycle-window = cycleWindow true;
+        cycle-window-backward = cycleWindow false;
+        previous-workspace = ''hl.dsp.focus({ workspace = "e-1" })'';
+        next-workspace = ''hl.dsp.focus({ workspace = "e+1" })'';
         fullscreen-window = "hl.dsp.window.fullscreen()";
         float-window = ''hl.dsp.window.float({ action = "toggle" })'';
         exit-session = "hl.dsp.exit()";
@@ -224,11 +263,22 @@ let
         restart-system-monitor = shellDispatcher "${pkgs.systemd}/bin/systemctl --user restart hyprland-conky.service";
       } // lib.genAttrs' [ "left" "right" "up" "down" ] (direction:
         lib.nameValuePair "focus-${direction}" ''hl.dsp.focus({ direction = "${direction}" })'');
-      closeWindowDefault = lib.optional (
-        !builtins.elem "close-window" defaults.disabledBindings
-        && !lib.any (binding: binding.action == "close-window" || lib.toUpper binding.chord == "SUPER+Q")
-          defaults.bindings
-      ) { action = "close-window"; modifiers = [ "Super" ]; key = "Q"; };
+      sharedKeys = map defaults.bindingKey defaults.bindings;
+      desktopBindings = lib.filter (binding:
+        !builtins.elem binding.action defaults.disabledBindings
+        && !builtins.elem (defaults.bindingKey binding) sharedKeys
+      ) (map defaults.parseBinding (lib.attrsToList ({
+        "Alt+F2" = "run-dialog";
+        "Alt+Tab" = "cycle-window";
+        "Alt+Shift+Tab" = "cycle-window-backward";
+        "Ctrl+Alt+Left" = "previous-workspace";
+        "Ctrl+Alt+Right" = "next-workspace";
+        Super_L = "application-menu";
+        Super_R = "application-menu";
+      } // lib.optionalAttrs (!lib.any (binding: binding.action == "close-window") defaults.bindings) {
+        "Alt+F4" = "close-window";
+        "Super+Q" = "close-window";
+      })));
       renderBinding = binding:
         let
           inherit (binding) action;
@@ -238,12 +288,15 @@ let
           dispatcher = nativeActions.${action} or (
             if switch != null then "hl.dsp.focus({ workspace = ${builtins.head switch} })"
             else if move != null then "hl.dsp.window.move({ workspace = ${builtins.head move} })"
-            else if command != null && action != "restart-system-monitor" then shellDispatcher command
+            else if command != null && action != "restart-system-monitor" then
+              shellDispatcher "${shortcutRunner} ${lib.escapeShellArg command}"
             else null
           );
           chord = lib.concatStringsSep " + " (map lib.toUpper binding.modifiers ++ [ binding.key ]);
+          release = lib.optionalString (builtins.match "(Alt|Control|Shift|Super)_[LR]" binding.key != null)
+            ", release = true";
         in lib.optionalString (dispatcher != null)
-          "hl.bind(${builtins.toJSON chord}, ${dispatcher}, { description = ${builtins.toJSON action} })\n";
+          "hl.bind(${builtins.toJSON chord}, ${dispatcher}, { description = ${builtins.toJSON action}${release} })\n";
 
       thunarView = {
         list = "ThunarDetailsView";
@@ -364,7 +417,7 @@ let
             end
           end
 
-          ${lib.concatMapStrings renderBinding (defaults.bindings ++ closeWindowDefault)}
+          ${lib.concatMapStrings renderBinding (defaults.bindings ++ desktopBindings)}
           hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
           hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
 

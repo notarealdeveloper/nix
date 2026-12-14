@@ -46,7 +46,6 @@ let
     // workspaceBindings "move-to-workspace" "move-to-workspace";
   cinnamonWmBindings = { close = [ "<Alt>F4" "<Super>q" ]; } // nativeBindings wmBindings;
   mediaBindings = {
-    screenshot-screen = "screenshot";
     screenshot-screen-copy = "screenshot-clip";
     screenshot-area = "area-screenshot";
     screenshot-area-copy = "area-screenshot-clip";
@@ -57,6 +56,7 @@ let
     rotation-lock = "video-rotation-lock";
     exit-session = "logout";
   };
+  screenshotMediaBinding = nativeBindings { screenshot-screen = "screenshot"; };
   sessionCommands = {
     open-terminal-here = "focusterm";
     restart-desktop = "re cinnamon";
@@ -68,20 +68,24 @@ let
   };
   sharedCustomBindings = lib.imap0 (index: binding: {
     id = "custom${toString index}";
-    name = if binding.action == "run my yhwh" then "Copy YHWH phrase" else binding.action;
+    name = {
+      "run my yhwh" = "Copy YHWH phrase";
+      open-maximized-ghostty = "Open maximized Ghostty";
+    }.${binding.action} or binding.action;
     binding = [ (accelerator binding) ];
     inherit (binding) command;
   }) (lib.filter (binding: binding.command != null) (map (binding: binding // {
     command = sessionCommands.${binding.action} or (defaults.commandFor apps binding.action);
   }) defaults.bindings));
   keybindingPath = "org/cinnamon/desktop/keybindings";
-  maximizedTerminalBinding = {
+  screenshotBinding = {
     id = "custom${toString (builtins.length sharedCustomBindings)}";
-    name = "Open maximized Ghostty";
-    binding = [ "<Primary><Shift>b" ];
-    command = "ghostty --maximize=true";
+    name = "Take a screenshot";
+    binding = actionBindings "screenshot-screen";
+    command = lib.getExe pkgs.gnome-screenshot;
   };
-  customBindings = sharedCustomBindings ++ [ maximizedTerminalBinding ];
+  customBindings = sharedCustomBindings
+    ++ lib.optional (screenshotBinding.binding != [ ]) screenshotBinding;
   bindingSettings = lib.listToAttrs (map ({ id, ... }@binding:
     lib.nameValuePair "${keybindingPath}/custom-keybindings/${id}" (removeAttrs binding [ "id" ])
   ) customBindings);
@@ -181,7 +185,9 @@ let
       custom-list = map (binding: binding.id) customBindings ++ [ "__dummy__" ];
     } // nativeBindings { show-desktop-widgets = "show-desklets"; };
     "${keybindingPath}/wm" = cinnamonWmBindings;
-    "${keybindingPath}/media-keys" = nativeBindings mediaBindings;
+    "${keybindingPath}/media-keys" = nativeBindings mediaBindings
+      # The native full-screen action selects Cinnamon's own screenshot program.
+      // lib.mapAttrs (_: _: stringArray [ ]) screenshotMediaBinding;
     "org/cinnamon/desktop/peripherals/keyboard" = {
       delay = gvariant.mkUint32 defaults.input.repeat-delay;
       repeat-interval = gvariant.mkUint32 defaults.input.repeat-interval;
@@ -276,6 +282,9 @@ let
 in
 {
   inherit dconf;
+
+  # YHWH Cinnamon's pinned media-key daemon already runs gnome-screenshot.
+  yhwhDconf."${keybindingPath}/media-keys" = screenshotMediaBinding;
 
   mimeApps = defaults.mimeApps apps;
 
