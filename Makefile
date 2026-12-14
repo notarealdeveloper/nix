@@ -6,6 +6,7 @@ LAPTOPS := turing kleene
 # path: includes a freshly copied hardware file even before git add.
 FLAKE ?= path:$(CURDIR)
 ACTION ?= switch
+WNIX_SOURCE ?= $(abspath ../../new-human-shell/wnix)
 
 default: system home
 
@@ -29,6 +30,11 @@ localhost:
 home:
 	home-manager switch -b backup --flake '$(FLAKE)#$(HOST)'
 
+update-wnix:
+	test -f "$(WNIX_SOURCE)/installer/package.nix"
+	mkdir -p overlay/src/bin/wnix
+	rsync -a --delete --exclude=__pycache__/ "$(WNIX_SOURCE)/installer/" overlay/src/bin/wnix/
+
 # Evaluate full bootable systems and activation scripts without installing anything.
 check:
 	@set -e; for host in $(LAPTOPS) $(addsuffix -stage-one,$(LAPTOPS)); do \
@@ -40,7 +46,7 @@ check:
 luna:
 	sudo -iu $@ -- home-manager switch -b backup --refresh --flake "github:notarealdeveloper/nix#luna"
 
-.PHONY: default system home check x luna localhost $(LAPTOPS) $(addsuffix -stage-one,$(LAPTOPS)) $(addsuffix -simple,$(LAPTOPS))
+.PHONY: default system home check update-wnix x luna localhost $(LAPTOPS) $(addsuffix -stage-one,$(LAPTOPS)) $(addsuffix -simple,$(LAPTOPS))
 
 
 .PHONY: db

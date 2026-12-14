@@ -45,5 +45,6 @@ the nixpkgs musl-targeting GCC and clear the host C library search paths
 in its launcher so ix can link static musl binaries from a regular shell.
 
 Install Ark as the `wnix` package. Keep its source snapshot in the overlay
-in sync with `new-human-shell/wnix` so this configuration builds on its own.
+in sync with `new-human-shell/wnix` using `make update-wnix`. Pass
+`WNIX_SOURCE=/path/to/wnix` when the checkouts are in separate workspaces.
 Keep the Wnix Installer panel entry in the Cinnamon adapter.

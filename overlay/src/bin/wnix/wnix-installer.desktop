@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Wnix Installer
+GenericName=System Installer
+Comment=Install Wnix with Ark
+Exec=wnix-ark
+Icon=wnix-installer
+Terminal=false
+StartupNotify=true
+Categories=System;
