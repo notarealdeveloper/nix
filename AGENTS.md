@@ -43,3 +43,7 @@ interpreter behind its `withPackages` environment so both use the same version.
 Provide `musl-gcc` for ix ports through the full system configuration. Use
 the nixpkgs musl-targeting GCC and clear the host C library search paths
 in its launcher so ix can link static musl binaries from a regular shell.
+
+Install Ark as the `wnix` package. Keep its source snapshot in the overlay
+in sync with `new-human-shell/wnix` so this configuration builds on its own.
+Keep the Wnix Installer panel entry in the Cinnamon adapter.

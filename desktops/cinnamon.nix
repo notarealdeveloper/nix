@@ -133,7 +133,9 @@ let
       custom-format = clockFormat;
       keyOpen = "::";
     };
-    launchers.launcherList = map (app: apps.${app}.desktopId) defaults.panel;
+    launchers.launcherList = map (app: apps.${app}.desktopId) defaults.panel ++ [
+      "wnix-installer.desktop"
+    ];
     battery.labelinfo = if defaults.panelSettings.battery-display == "icon" then "nothing"
       else defaults.panelSettings.battery-display;
   };
