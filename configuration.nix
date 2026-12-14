@@ -364,6 +364,7 @@ in
 
     # desktop
     eog
+    zenity
     glib.dev
     qview
     geeqie

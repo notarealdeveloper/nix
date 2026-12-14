@@ -8,7 +8,7 @@ FLAKE ?= path:$(CURDIR)
 ACTION ?= switch
 WNIX_SOURCE ?= $(abspath ../../new-human-shell/wnix)
 
-default: system home
+default: system
 
 # Fetch the private desktop source with the caller's Git credentials.
 $(LAPTOPS) $(addsuffix -stage-one,$(LAPTOPS)):
@@ -26,9 +26,13 @@ localhost:
 	@if [ "$(USER)" != "nix-on-droid" ]; then echo "This doesn't look like a phone"; exit 1; fi
 	nix-on-droid switch --flake '$(FLAKE)#localhost'
 
-# Standalone Home Manager remains useful for home-only changes after authentication.
+# On the laptops, NixOS activates Home Manager and installs its packages.
+ifneq ($(filter $(HOST),$(LAPTOPS)),)
+home: system
+else
 home:
 	home-manager switch -b backup --flake '$(FLAKE)#$(HOST)'
+endif
 
 update-wnix:
 	test -f "$(WNIX_SOURCE)/installer/package.nix"

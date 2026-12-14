@@ -208,7 +208,8 @@ in
 
   home-manager = {
     useGlobalPkgs = true;
-    useUserPackages = false;
+    useUserPackages = true;
+    users.jason.nix.settings.use-xdg-base-directories = true;
   };
 
   networking.firewall.allowedTCPPorts = [ 22 ];
