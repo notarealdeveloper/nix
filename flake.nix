@@ -9,6 +9,9 @@
 
     nixpkgs.url  = "github:NixOS/nixpkgs/nixos-unstable";
 
+    # The Makefile overrides this input with the selected host's snapshot.
+    linux = { url = "path:./os/linux"; flake = false; };
+
     # Keep the X11 Plasma runtime and its Qt/KDE dependencies on the same pin.
     nixpkgs-kde-x11.url = "github:NixOS/nixpkgs/64ac961a07ffd23b52f06ae9f6e6fc84dad7906e";
 
@@ -36,7 +39,7 @@
 
   };
 
-  outputs = { self, nixpkgs, nixpkgs-kde-x11, yhwh-cinnamon, llm-agents, home-manager, nix-on-droid, aws-cvpn-client, ... }:
+  outputs = { self, nixpkgs, linux, nixpkgs-kde-x11, yhwh-cinnamon, llm-agents, home-manager, nix-on-droid, aws-cvpn-client, ... }:
 
   let
 
@@ -109,6 +112,7 @@
             ./desktops/common.nix
           ] ++ nixpkgs.lib.optionals (!stageOne) [
             hyprland.system
+            (import ./os/linux { inherit hostName linux; })
             (import ./os/kde-x11.nix { inherit plasmaPkgs; })
             ./os/lightdm-workspaces.nix
             { services.displayManager.sessionPackages = [ yhwh-cinnamon.packages.${system}.default ]; }
@@ -123,6 +127,7 @@
   in {
 
     nixosConfigurations = laptopConfigurations;
+    packages.${system}.kmodigest = pkgs.kmodigest;
 
     homeConfigurations = {
 

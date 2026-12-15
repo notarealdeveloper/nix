@@ -46,6 +46,27 @@ machine can build them against its selected kernel. Keep the Rubberhose
 kernel module and the `hose` command on the same source pin in
 `os/rubberhose.nix`.
 
+## Local Linux boot entry
+
+After `make -j$(nproc)` finishes in the sibling `linux` checkout, run
+`make linux-boot` here to add `NixOS (LD)` to systemd-boot. This stages
+the finished build and runs `nixos-rebuild boot` on the parent system.
+The ordinary kernel remains the default. Use `LINUX=/path/to/linux` for
+another in-tree build.
+
+For a preview, run `make linux` and then `make linux-check`. Neither writes
+to the boot partition. To use that same checked snapshot without packaging
+it again, run `make system ACTION=boot`.
+
+Keep the host's selected snapshot in the Nix store. The ignored
+`.linux-<host>` link keeps it alive and supplies the flake input to later
+Make builds. Unlink it to omit LD from subsequent generations. Stage-one
+builds and other hosts are independent. Keep the kernel package copy-only
+in `os/linux/default.nix`. NixOS builds a matching initrd and Rubberhose
+module using the prepared headers and BTF from `os/linux/stage`.
+
+## System tools
+
 Expose `pkg-config` metadata through the standard profile directories in the
 full system configuration. Add libraries needed by regular-shell C builds to
 `cDevelopmentLibraries` in `configuration.nix`. The list installs their

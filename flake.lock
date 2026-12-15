@@ -130,6 +130,18 @@
         "type": "github"
       }
     },
+    "linux": {
+      "flake": false,
+      "locked": {
+        "path": "./os/linux",
+        "type": "path"
+      },
+      "original": {
+        "path": "./os/linux",
+        "type": "path"
+      },
+      "parent": []
+    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -340,6 +352,7 @@
       "inputs": {
         "aws-cvpn-client": "aws-cvpn-client",
         "home-manager": "home-manager",
+        "linux": "linux",
         "llm-agents": "llm-agents",
         "nix-on-droid": "nix-on-droid",
         "nixpkgs": "nixpkgs",

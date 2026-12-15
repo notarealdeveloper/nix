@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Take a snapshot of an already built kernel, without touching the host's /boot.
+set -euo pipefail
+export LC_ALL=C
+
+fail() { echo "linux: $*" >&2; exit 1; }
+repo=$PWD
+host=${1:?expected host name}
+root="$repo/.linux-$host"
+cd -- "${2:?expected kernel directory}"
+
+image=arch/x86/boot/bzImage
+for f in "$image" .config include/config/kernel.release include/generated/utsrelease.h \
+         System.map vmlinux Module.symvers modules.order modules.builtin modules.builtin.modinfo; do
+    [[ -s $f ]] || fail "missing $f in $PWD. Finish make -j\$(nproc) there first."
+done
+release=$(<include/config/kernel.release)
+[[ $release =~ ^[0-9]+[.][0-9]+[.][0-9]+[A-Za-z0-9._+-]*$ ]] || fail "invalid kernel release"
+grep -Fxq "#define UTS_RELEASE \"$release\"" include/generated/utsrelease.h ||
+    fail "generated headers disagree with $release"
+[[ $(file -b "$image") == *"version $release "* ]] || fail "bzImage is not for $release"
+scripts/extract-ikconfig "$image" | cmp -s .config - || fail "bzImage and .config disagree"
+for option in EFI_STUB MODULE_SIG_ALL; do
+    grep -Fxq "CONFIG_$option=y" .config || fail "expected CONFIG_$option=y"
+done
+while read -r object; do
+    module=${object%.o}.ko
+    [[ -s $module ]] || fail "missing $module. Finish the kernel build first."
+done < modules.order
+
+count=$(wc -l < modules.order)
+echo "Packaging Linux $release for $host ($count modules)"
+tmp=$(mktemp -d)
+trap 'rm -r -- "$tmp"' EXIT
+stage=$tmp/source
+mkdir "$stage"
+cp "$image" System.map .config "$stage/"
+printf '%s\n' "$release" > "$stage/release"
+printf '%s\n' "$host" > "$stage/host"
+
+# As in nixpkgs, use kmodigest for the empty CONFIG_MODULE_SIG_KEY.
+digest=$(nix build --no-link --print-out-paths "path:$repo#kmodigest")
+make -s -j"$(nproc)" modules_install INSTALL_MOD_PATH="$stage" \
+    INSTALL_MOD_STRIP=1 DEPMOD=true "cmd_sign=$digest/bin/kmodigest\$(space)\$@"
+modules="$stage/lib/modules/$release"
+unlink "$modules/build"
+(
+    cd "$modules"
+    sed 's/$/.cer/' modules.order | xargs -d '\n' cat > modules.cer
+    sed 's/$/.cer/' modules.order | xargs -d '\n' rm --
+    find kernel -name '*.ko*' -print0 | xargs -0 modinfo -F vermagic |
+        awk -v rel="$release" -v count="$count" '$1 != rel { exit 1 } END { if (NR != count) exit 1 }' ||
+        fail "module versions disagree with $release"
+)
+
+# Kbuild's own headers package, plus the BTF used by external modules.
+srctree=. SRCARCH=x86 CC=gcc HOSTCC=gcc scripts/package/install-extmod-build "$stage/build"
+# The headers package omits the documentation tools.
+find "$stage/build/scripts" -xtype l -delete
+cp .config "$stage/build/"
+objcopy --strip-debug vmlinux "$stage/build/vmlinux"
+
+# Keep the last complete snapshot alive across garbage collection and make clean.
+store=$(nix-store --add "$stage")
+nix-store --realise "$store" --add-root "$root"

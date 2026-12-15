@@ -7,17 +7,38 @@ LAPTOPS := turing kleene
 FLAKE ?= path:$(CURDIR)
 ACTION ?= switch
 WNIX_SOURCE ?= $(abspath ../../new-human-shell/wnix)
+LINUX ?= ../linux
+linux-input = $(if $(realpath .linux-$(1)),--override-input linux path:$(realpath .linux-$(1)))
 
 default: system
 
 # Fetch the private desktop source with the caller's Git credentials.
 $(LAPTOPS) $(addsuffix -stage-one,$(LAPTOPS)):
-	nixos-rebuild --sudo --option extra-experimental-features 'nix-command flakes' --print-build-logs $(ACTION) --flake '$(FLAKE)#$@'
+	nixos-rebuild --sudo --option extra-experimental-features 'nix-command flakes' --print-build-logs $(ACTION) --flake '$(FLAKE)#$@' $(call linux-input,$@)
 
 # Both spellings select exactly the same small system and home configuration.
 $(addsuffix -simple,$(LAPTOPS)): %-simple: %-stage-one
 
 system: $(HOST)
+
+# Import an existing build. Keep the normal generation as the boot default.
+.PHONY: linux linux-boot linux-check
+linux:
+	./os/linux/stage "$(HOST)" "$(LINUX)"
+
+linux-boot: linux
+	$(MAKE) system ACTION=boot
+
+linux-check:
+	@test -e .linux-$(HOST)/release || { echo "Run make linux first." >&2; exit 1; }
+	@set -eu; release=$$(cat .linux-$(HOST)/release); \
+	system=$$(nix build --no-link --print-out-paths $(call linux-input,$(HOST)) \
+		'$(FLAKE)#nixosConfigurations.$(HOST).config.system.build.toplevel'); \
+	ld="$$system/specialisation/LD"; \
+	cmp .linux-$(HOST)/bzImage "$$ld/kernel"; \
+	test -s "$$ld/initrd"; \
+	test -s "$$ld/kernel-modules/lib/modules/$$release/modules.dep"; \
+	echo "Verified NixOS (LD) Linux $$release in $$system"
 
 x:
 	cat flake.nix configuration.nix home/jason.nix | xc
