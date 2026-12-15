@@ -81,7 +81,9 @@ in its launcher so ix can link static musl binaries from a regular shell.
 Install shared command-line tools in the NixOS system package lists and
 Jason's Home Manager packages through `/etc/profiles/per-user/jason`. On
 Turing and Kleene, use `make system` or `make home` to apply both together.
-Keep Jason's `nix profile` link under the XDG state directory.
+Keep the `nix profile` link under the XDG state directory. Set
+`use-xdg-base-directories` in the shared NixOS `nix.settings` so Home
+Manager inherits it and clients never send it as a restricted override.
 
 Install Ark as the `wnix` package. Keep its source snapshot in the overlay
 in sync with `new-human-shell/wnix` using `make update-wnix`. Pass

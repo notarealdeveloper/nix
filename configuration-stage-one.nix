@@ -61,12 +61,19 @@ in
 
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
+    # The daemon rejects this setting when a user sends it as an override.
+    use-xdg-base-directories = true;
     warn-dirty = false;
     download-buffer-size = 64*(1024*1024);
     max-jobs = "auto";
     cores = 0; # 0 = give each build all cores (build systems may or may not use them)
     http-connections = 50;  # faster parallel downloads
   };
+
+  # NixOS still seeds root's channel subscription at the legacy path.
+  systemd.tmpfiles.rules = lib.mkIf config.nix.channel.enable [
+    "L /root/.local/state/nix/channels - - - - /root/.nix-channels"
+  ];
 
   # time
   time.timeZone = "America/Chicago";
@@ -209,7 +216,6 @@ in
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
-    users.jason.nix.settings.use-xdg-base-directories = true;
   };
 
   networking.firewall.allowedTCPPorts = [ 22 ];
