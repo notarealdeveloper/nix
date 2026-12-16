@@ -10,7 +10,14 @@ WNIX_SOURCE ?= $(abspath ../../new-human-shell/wnix)
 LINUX ?= ../linux
 linux-input = $(if $(realpath .linux-$(1)),--override-input linux path:$(realpath .linux-$(1)))
 
+# Plain make follows the live build, even if a previous snapshot still exists.
+ifneq ($(and $(filter $(HOST),$(LAPTOPS)),$(wildcard $(LINUX)/arch/x86/boot/bzImage)),)
+default: linux
+	$(MAKE) system
+else
+default: linux-input =
 default: system
+endif
 
 # Fetch the private desktop source with the caller's Git credentials.
 $(LAPTOPS) $(addsuffix -stage-one,$(LAPTOPS)):
@@ -36,9 +43,16 @@ linux-check:
 		'$(FLAKE)#nixosConfigurations.$(HOST).config.system.build.toplevel'); \
 	ld="$$system/specialisation/LD"; \
 	cmp .linux-$(HOST)/bzImage "$$ld/kernel"; \
-	test -s "$$ld/initrd"; \
 	test -s "$$ld/kernel-modules/lib/modules/$$release/modules.dep"; \
-	echo "Verified NixOS (LD) Linux $$release in $$system"
+	for entry in "$$system" "$$ld"; do \
+		test -s "$$entry/initrd"; \
+		modules="$$entry/kernel-modules"; \
+		version=$$(basename "$$modules"/lib/modules/*); \
+		magic=$$(modinfo -b "$$modules" -k "$$version" -F vermagic rubberhose); \
+		test "$${magic%% *}" = "$$version"; \
+		grep -Fxq rubberhose "$$entry/etc/modules-load.d/nixos.conf"; \
+		echo "Verified Rubberhose for Linux $$version in $$entry"; \
+	done
 
 x:
 	cat flake.nix configuration.nix home/jason.nix | xc

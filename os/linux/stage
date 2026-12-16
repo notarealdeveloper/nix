@@ -4,14 +4,16 @@ set -euo pipefail
 export LC_ALL=C
 
 fail() { echo "linux: $*" >&2; exit 1; }
-repo=$PWD
+# Resolve the sibling checkout and path: flake from the same physical directory.
+repo=$(pwd -P)
 host=${1:?expected host name}
 root="$repo/.linux-$host"
-cd -- "${2:?expected kernel directory}"
+cd -P -- "${2:?expected kernel directory}"
 
 image=arch/x86/boot/bzImage
-for f in "$image" .config include/config/kernel.release include/generated/utsrelease.h \
-         System.map vmlinux Module.symvers modules.order modules.builtin modules.builtin.modinfo; do
+inputs=("$image" .config include/config/kernel.release include/generated/utsrelease.h
+        System.map vmlinux Module.symvers modules.order modules.builtin modules.builtin.modinfo)
+for f in "${inputs[@]}"; do
     [[ -s $f ]] || fail "missing $f in $PWD. Finish make -j\$(nproc) there first."
 done
 release=$(<include/config/kernel.release)
@@ -26,7 +28,17 @@ done
 while read -r object; do
     module=${object%.o}.ko
     [[ -s $module ]] || fail "missing $module. Finish the kernel build first."
+    inputs+=("$module")
 done < modules.order
+
+# Avoid stripping and compressing thousands of unchanged modules on every make.
+# Check the actual image and track replacements and in-place edits to the build.
+fingerprint=$(stat -c '%n %d %i %s %y %z' "$repo/os/linux/stage" "${inputs[@]}" | cksum -a sha256)
+if [[ -f $root.inputs && -L $root && $(<"$root.inputs") == "$(readlink "$root") $fingerprint" ]] &&
+   cmp -s "$image" "$root/bzImage"; then
+    echo "Using staged Linux $release for $host"
+    exit 0
+fi
 
 count=$(wc -l < modules.order)
 echo "Packaging Linux $release for $host ($count modules)"
@@ -63,3 +75,4 @@ objcopy --strip-debug vmlinux "$stage/build/vmlinux"
 # Keep the last complete snapshot alive across garbage collection and make clean.
 store=$(nix-store --add "$stage")
 nix-store --realise "$store" --add-root "$root"
+printf '%s %s\n' "$store" "$fingerprint" > "$root.inputs"

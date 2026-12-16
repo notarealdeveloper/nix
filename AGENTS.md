@@ -48,22 +48,24 @@ kernel module and the `hose` command on the same source pin in
 
 ## Local Linux boot entry
 
-After `make -j$(nproc)` finishes in the sibling `linux` checkout, run
-`make linux-boot` here to add `NixOS (LD)` to systemd-boot. This stages
-the finished build and runs `nixos-rebuild boot` on the parent system.
-The ordinary kernel remains the default. Use `LINUX=/path/to/linux` for
-another in-tree build.
+On Turing and Kleene, plain `make` switches to the regular NixOS system.
+If `../linux/arch/x86/boot/bzImage` exists, it also installs `NixOS (LD)`
+for that generation. Stock stays the default. A missing image gives a
+stock-only generation even when an older snapshot exists. Stage-one
+builds stay independent.
 
-For a preview, run `make linux` and then `make linux-check`. Neither writes
-to the boot partition. To use that same checked snapshot without packaging
-it again, run `make system ACTION=boot`.
+Finish `make -j$(nproc)` in the Linux checkout first. Use
+`make LINUX=/path/to/linux` here for another in-tree build. Keep the
+kernel package copy-only in `os/linux/default.nix`. The LD specialisation
+inherits the full configuration and changes only the kernel packages.
+NixOS builds each initrd and Rubberhose module for its own kernel.
 
-Keep the host's selected snapshot in the Nix store. The ignored
-`.linux-<host>` link keeps it alive and supplies the flake input to later
-Make builds. Unlink it to omit LD from subsequent generations. Stage-one
-builds and other hosts are independent. Keep the kernel package copy-only
-in `os/linux/default.nix`. NixOS builds a matching initrd and Rubberhose
-module using the prepared headers and BTF from `os/linux/stage`.
+Run `make linux` followed by `make linux-check` to verify the staged
+image, both initrds and both Rubberhose modules without installing.
+`make system ACTION=boot` installs that snapshot without switching.
+`make linux-boot` stages the current build and installs it for next boot.
+The ignored `.linux-<host>` link keeps the snapshot in the Nix store.
+Remove `.linux-<host>.inputs` to force repackaging on the next `make`.
 
 ## System tools
 
