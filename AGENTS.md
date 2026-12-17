@@ -15,8 +15,9 @@ behavior and record the difference in
 [etc/README.md](etc/README.md).
 
 Keep the full-screen screenshot keys in `etc/keybindings`. Both Cinnamon
-sessions and Plasma must run `gnome-screenshot` for this action. Install it
-in the desktop system profile so it is also available from the shell. Apply
+sessions and Plasma must run `gnome-screenshot` for this action. Use its
+recipe from the pinned X11 nixpkgs with the main system's libraries. Install
+it in the desktop system profile so it is also available from the shell. Apply
 the shared keys to YHWH Cinnamon through its `yhwh_cinnamon` dconf database.
 Hyprland uses `grim` for Wayland capture.
 
@@ -56,7 +57,9 @@ builds stay independent.
 
 Finish `make -j$(nproc)` in the Linux checkout first. Use
 `make LINUX=/path/to/linux` here for another in-tree build. Keep the
-kernel package copy-only in `os/linux/default.nix`. The LD specialisation
+kernel package copy-only in `os/linux/default.nix`. Patch the copied
+Kbuild host tools to use the current Nix interpreters and libraries so
+external modules can build after a nixpkgs update. The LD specialisation
 inherits the full configuration and changes only the kernel packages.
 NixOS builds each initrd and Rubberhose module for its own kernel.
 

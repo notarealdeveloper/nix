@@ -50,6 +50,10 @@
       //
       {
         aws-cvpn = aws-cvpn-client.packages.${prev.system}.default;
+
+        # Unstable dropped gnome-screenshot. Use the X11 recipe with current GTK.
+        gnome-screenshot = prev.callPackage
+          "${nixpkgs-kde-x11}/pkgs/by-name/gn/gnome-screenshot/package.nix" { };
       };
 
     jasonHomeModules = [

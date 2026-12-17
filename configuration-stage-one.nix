@@ -6,7 +6,7 @@ let
   desktop = import ./desktops/defaults.nix { inherit lib; };
 in
 {
-  # Cinnamon itself is installed by services.xserver.desktopManager.cinnamon.
+  # Cinnamon itself is installed by services.desktopManager.cinnamon.
   # Keep large Python environments, TeX, book fonts and full-only apps out of here.
   environment.systemPackages = with pkgs; [
     git
@@ -127,7 +127,7 @@ in
   };
 
   # desktop
-  services.xserver.desktopManager.cinnamon.enable = true;
+  services.desktopManager.cinnamon.enable = true;
 
   # sound
   services.pulseaudio.enable = false;
