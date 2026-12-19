@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+
+lordhavemercy -f --verbose << "EOF"
+Wtf is going on here? It shows up in nix search
+
+jason@turing nix $ make
+./os/linux/stage "turing" "../linux"
+Using staged Linux 7.4.0-rc7-00018-g7b4e34d3496f for turing
+make system
+make[1]: Entering directory '/home/jason/Desktop/stuff/root/src/notarealdeveloper/nix'
+nixos-rebuild --sudo --option extra-experimental-features 'nix-command flakes' --print-build-logs switch --flake 'path:/home/jason/Desktop/stuff/root/src/notarealdeveloper/nix#turing' --override-input linux path:/nix/store/r4gwrryjzyw29ixij72gazx0wvwv5c68-source
+warning: not writing modified lock file of flake 'path:/home/jason/Desktop/stuff/root/src/notarealdeveloper/nix':
+• Updated input 'linux':
+    'path:./os/linux'
+  → 'path:/nix/store/r4gwrryjzyw29ixij72gazx0wvwv5c68-source?lastModified=0&narHash=sha256-nM/1cHK3BRYIZpyEHkf/gi0WTGIEpvE%2BmcjxGLpmJrs%3D' (1970-01-01)
+building the system configuration...
+warning: not writing modified lock file of flake 'path:/home/jason/Desktop/stuff/root/src/notarealdeveloper/nix':
+• Updated input 'linux':
+    'path:./os/linux'
+  → 'path:/nix/store/r4gwrryjzyw29ixij72gazx0wvwv5c68-source?lastModified=0&narHash=sha256-nM/1cHK3BRYIZpyEHkf/gi0WTGIEpvE%2BmcjxGLpmJrs%3D' (1970-01-01)
+error:
+       … while calling the 'derivationStrict' builtin
+         at «nix-internal»/derivation-internal.nix:37:12:
+           36|
+           37|   strict = derivationStrict drvAttrs;
+             |            ^
+           38|
+
+       … while evaluating derivation 'nixos-system-turing-27.05.20261215.0e38b80'
+         whose name attribute is located at «github:NixOS/nixpkgs/0e38b80e89954d74990f056730ca713b6d95cdd6?narHash=sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM%3D»/pkgs/stdenv/generic/make-derivation.nix:651:11
+
+       … while evaluating attribute 'buildCommand' of derivation 'nixos-system-turing-27.05.20261215.0e38b80'
+         at «github:NixOS/nixpkgs/0e38b80e89954d74990f056730ca713b6d95cdd6?narHash=sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM%3D»/nixos/modules/system/activation/top-level.nix:64:7:
+           63|       # We handle assertions here so that merely evaluating the name attribute (e.g. in `nix flake show`) doesn't trigger heavy instantiations.
+           64|       buildCommand = lib.asserts.checkAssertWarn config.assertions config.warnings systemBuilder;
+             |       ^
+           65|
+
+       (stack trace truncated; use '--show-trace' to show the full, detailed trace)
+
+       error: undefined variable 'opencloud'
+       at /nix/store/dk4hskh75hvjq0vpwpzmwgg2f4i3yqzw-source/configuration.nix:28:5:
+           27|
+           28|     opencloud
+             |     ^
+           29|     opencloud-desktop
+Command 'nix --extra-experimental-features 'nix-command flakes' build --print-out-paths 'path:/home/jason/Desktop/stuff/root/src/notarealdeveloper/nix#nixosConfigurations."turing".config.system.build.toplevel' --no-link --option extra-experimental-features 'nix-command flakes' --print-build-logs --override-input linux path:/nix/store/r4gwrryjzyw29ixij72gazx0wvwv5c68-source' returned non-zero exit status 1.
+make[1]: *** [Makefile:24: turing] Error 1
+make[1]: Leaving directory '/home/jason/Desktop/stuff/root/src/notarealdeveloper/nix'
+make: *** [Makefile:16: default] Error 2
+EOF

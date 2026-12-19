@@ -25,9 +25,6 @@ let
     selenium
     yt-dlp
 
-    opencloud
-    opencloud-desktop
-
     numpy
     sympy
     editdistance
@@ -384,6 +381,10 @@ in
     nushell
     firefox
     dropbox
+    opencloud
+    opencloud-desktop
+    silverbullet
+    silverbullet-cli
     gparted
     parallel
     vbindiff
