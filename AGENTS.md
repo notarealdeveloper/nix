@@ -50,10 +50,10 @@ kernel module and the `hose` command on the same source pin in
 ## Local Linux boot entry
 
 On Turing and Kleene, plain `make` switches to the regular NixOS system.
-If `../linux/arch/x86/boot/bzImage` exists, it also installs `NixOS (LD)`
-for that generation. Stock stays the default. A missing image gives a
-stock-only generation even when an older snapshot exists. Stage-one
-builds stay independent.
+If `../../new-human-shell/linux/arch/x86/boot/bzImage` exists, it also
+installs `NixOS (LD)` for that generation. Stock stays the default.
+A missing image gives a stock-only generation even when an older
+snapshot exists. Stage-one builds stay independent.
 
 Finish `make -j$(nproc)` in the Linux checkout first. Use
 `make LINUX=/path/to/linux` here for another in-tree build. Keep the

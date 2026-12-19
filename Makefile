@@ -7,7 +7,7 @@ LAPTOPS := turing kleene
 FLAKE ?= path:$(CURDIR)
 ACTION ?= switch
 WNIX_SOURCE ?= $(abspath ../../new-human-shell/wnix)
-LINUX ?= ../linux
+LINUX ?= $(abspath ../../new-human-shell/linux)
 linux-input = $(if $(realpath .linux-$(1)),--override-input linux path:$(realpath .linux-$(1)))
 
 # Plain make follows the live build, even if a previous snapshot still exists.
