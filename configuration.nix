@@ -25,6 +25,9 @@ let
     selenium
     yt-dlp
 
+    opencloud
+    opencloud-desktop
+
     numpy
     sympy
     editdistance
