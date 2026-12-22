@@ -76,7 +76,8 @@ in
   ];
 
   # time
-  time.timeZone = "America/Chicago";
+  time.timeZone =
+    if config.networking.hostName == "turing" then "America/New_York" else "America/Chicago";
 
   # internationalisation
   i18n.defaultLocale = "en_US.UTF-8";
