@@ -38,8 +38,8 @@ ${if_existing ~/.face}${image ~/.face -p 0,5 -s 30x30}${endif}${color}${font Dej
 ${color}     ${execi 300 command -v temperature >/dev/null && temperature}
 ${color2}${alignc}The definition of sanity is.
 ${color3}$hr
-${color}${if_existing /sys/class/power_supply/BAT0}${battery BAT0} ${battery_bar 4 BAT0}
-${endif}Memory: ${color1}${memperc}% ${membar 4}
+${color}${if_existing /sys/class/power_supply/BAT0}${if_existing /sys/class/power_supply/BAT0/status Discharging}${battery BAT0}${else}Charging: ${color1}${battery_percent BAT0}%${endif} ${battery_bar 4 BAT0}
+${endif}${color}Memory: ${color1}${memperc}% ${membar 4}
 ${color}CPU: ${color1}${cpu}% ${alignr}${freq_g} GHz
 ${color3}${cpugraph 25,0 a6dac1 ffb35e -t}
 ${color}Disk reads: ${diskio_read} ${alignr}Disk writes: ${diskio_write}
