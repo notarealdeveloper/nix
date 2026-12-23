@@ -24,6 +24,13 @@ Hyprland uses `grim` for Wayland capture.
 Keep Ctrl+Alt free of modifier-only actions so Linux virtual console
 switching can receive Ctrl+Alt with a function key.
 
+Keep Conky's palette and translucent backing in `desktops/conky.lua` and
+its screen margins in `etc/system-monitor`. Check the text against both
+bright and detailed parts of the wallpaper. Run `wnix-conky restart` after
+changing padding so the window resizes to fit the graphs and process list.
+For a second photo beside the clock, link a landscape photo (3:2) to
+`~/.local/share/conky/doge.jpg`. Keep the account picture in `~/.face`.
+
 Run Hyprland's user-command shortcuts in noninteractive Bash with the Home
 Manager session environment and `~/.bashrc`. Preserve the compositor's
 display environment and keep its native actions independent of shell startup.
