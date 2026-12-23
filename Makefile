@@ -2,7 +2,7 @@
 .DEFAULT_GOAL := default
 
 HOST ?= $(shell hostname -s)
-LAPTOPS := turing kleene
+LAPTOPS := turing
 # path: includes a freshly copied hardware file even before git add.
 FLAKE ?= path:$(CURDIR)
 ACTION ?= switch

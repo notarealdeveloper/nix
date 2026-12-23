@@ -76,7 +76,6 @@
     # Add a laptop here to give it both a full and a stage-one configuration.
     laptops = {
       turing = ./hw/system76.nix;
-      kleene = ./hw/lenovo.nix;
     };
 
     laptopConfigurations = nixpkgs.lib.concatMapAttrs (hostName: hardware:
@@ -136,12 +135,6 @@
     homeConfigurations = {
 
       turing = home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
-        modules = jasonHomeModules ++ [ hyprland.home ];
-        extraSpecialArgs = { inherit pkgs; desktop = true; private = true; };
-      };
-
-      kleene = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
         modules = jasonHomeModules ++ [ hyprland.home ];
         extraSpecialArgs = { inherit pkgs; desktop = true; private = true; };

@@ -5,6 +5,5 @@ position = top-right
 margin-horizontal = 32
 margin-vertical = 120
 margin-vertical.turing = 200
-margin-vertical.kleene = 200
 width = 375
 interval = 2
