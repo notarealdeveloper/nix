@@ -28,8 +28,10 @@ conky.config = {
 };
 
 local doge = os.getenv('HOME') .. '/.local/share/conky/doge.jpg'
-local portrait = string.format('${if_existing %s}${image %s -p %d,2 -s 54x36}${endif}',
-    doge, doge, conky.config.maximum_width - 54)
+local portrait_height = 44
+local portrait_width = portrait_height * 3 / 2
+local portrait = string.format('${if_existing %s}${image %s -p %d,0 -s %dx%d}${endif}',
+    doge, doge, conky.config.maximum_width - portrait_width, portrait_width, portrait_height)
 
 conky.text = portrait .. ([=[
 ${if_existing ~/.face}${image ~/.face -p 0,5 -s 30x30}${endif}${color}${font DejaVu Sans Mono:bold:size=12}${alignc}${time %a %b %e, %l:%M %p}${font}
