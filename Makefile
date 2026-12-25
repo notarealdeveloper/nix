@@ -69,6 +69,11 @@ home:
 	home-manager switch -b backup --flake '$(FLAKE)#$(HOST)'
 endif
 
+.PHONY: update-talk
+update-talk:
+	mkdir -p desktops/talk
+	cd "$(WNIX_SOURCE)/tools/cinnamon" && cp wnix-talk.c voxtype.toml whisper-model "$(CURDIR)/desktops/talk/"
+
 update-wnix:
 	test -f "$(WNIX_SOURCE)/installer/package.nix"
 	mkdir -p overlay/src/bin/wnix

@@ -101,7 +101,7 @@ let
       families;
 
 in {
-  imports = [ ../desktops/user-dirs.nix ];
+  imports = [ ../desktops/user-dirs.nix ] ++ lib.optional (desktop && private) ../desktops/talk.nix;
 
 
   home.username = user;
