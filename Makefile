@@ -72,7 +72,7 @@ endif
 .PHONY: update-talk
 update-talk:
 	mkdir -p desktops/talk
-	cd "$(WNIX_SOURCE)/tools/cinnamon" && cp wnix-talk.c voxtype.toml whisper-model "$(CURDIR)/desktops/talk/"
+	cd "$(WNIX_SOURCE)/tools/cinnamon" && cp wnix-talk.c voxtype.toml talk.env "$(CURDIR)/desktops/talk/"
 
 update-wnix:
 	test -f "$(WNIX_SOURCE)/installer/package.nix"

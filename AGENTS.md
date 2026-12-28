@@ -24,6 +24,13 @@ Hyprland uses `grim` for Wayland capture.
 Keep Ctrl+Alt free of modifier-only actions so Linux virtual console
 switching can receive Ctrl+Alt with a function key.
 
+Keep Right Alt tap for Compose and hold for offline dictation in Jason’s
+X11 sessions. Use Voxtype with the model and keyboard handler in
+`desktops/talk/`. Run `make update-talk` to refresh these three files from
+Wnix Cinnamon, then `make check` and `make system ACTION=dry-activate`.
+Check `voxtype status` after activation. Test key events on a private X
+display and use synthetic speech for automated tests.
+
 Keep Conky's palette in `desktops/conky.lua` and its screen margins in
 `etc/system-monitor`. Keep the background at 50% opacity using the alpha
 channel of `own_window_color` and the foreground fully opaque.

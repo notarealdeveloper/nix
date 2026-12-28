@@ -66,3 +66,19 @@ directory name `PillarOfFire`. [Icon sources](icons/PillarOfFire)
   to an empty workspace on the active monitor.
 - Conky starts in Cinnamon by default. Set `sessions` to any combination of
   `cinnamon yhwh-cinnamon kde hyprland` to change where it starts.
+
+## Dictation
+
+In Jason’s X11 sessions, focus a text field, hold **Right Alt** for about
+a third of a second, wait for the recording notification and speak. Release
+to type. A tap keeps Compose. Select the microphone in Sound Settings.
+Voxtype transcribes English locally with Whisper `base.en` and limits each
+recording to a minute. Check the recorder with `voxtype status`. For a
+manual start and stop, use `voxtype record toggle` twice.
+
+[Home Manager](../desktops/talk.nix) installs the
+[settings](../desktops/talk/voxtype.toml), [model](../desktops/talk/talk.env)
+and [Right Alt handler](../desktops/talk/wnix-talk.c). Edit those sources
+and run `make system` followed by `systemctl --user restart voxtype`.
+Run `make update-talk` to replace all three with the versions in Wnix
+Cinnamon. The X11 handler does not run in Hyprland.
