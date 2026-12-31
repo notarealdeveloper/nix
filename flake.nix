@@ -130,7 +130,9 @@
   in {
 
     nixosConfigurations = laptopConfigurations;
-    packages.${system}.kmodigest = pkgs.kmodigest;
+    packages.${system} = {
+      inherit (pkgs) ancestral ancestral-tty kmodigest;
+    };
 
     homeConfigurations = {
 

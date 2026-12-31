@@ -7,6 +7,9 @@ final: prev:
 
   weatherspect = prev.callPackage ./weatherspect.nix { };
 
+  ancestral = import ./ancestral.nix prev;
+  ancestral-tty = final.ancestral.tty;
+
   wnix = prev.callPackage ./wnix/package.nix { };
 
   #kdePackages.kdenlive = prev.kdePackages.kdenlive.overrideAttrs (old: {

@@ -432,6 +432,9 @@ in
     # games
     # stepmania
 
+    # There will come a day when you feel crushed by the burden of modern life, and your bright spirit will fade before a growing emptiness. When that happens, my child, you'll be ready for this gift.
+    # ancestral
+
     # nix
     nix-bash-completions
     nix-prefetch-github
