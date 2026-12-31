@@ -1,0 +1,71 @@
+name: Check Ancestral packages
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'overlay/src/bin/ancestral.*'
+      - '.github/workflows/ancestral.yml'
+permissions:
+  contents: read
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Read the published wnix and ix recipes
+        run: |
+          git clone -q --depth 1 -b master https://github.com/new-human-shell/wnix.git "$RUNNER_TEMP/wnix"
+          git clone -q --depth 1 -b master https://github.com/new-human-shell/ix.git "$RUNNER_TEMP/ix"
+          cp -R "$RUNNER_TEMP/ix/src/sys/nix" "$RUNNER_TEMP/ix-config"
+          nix registry add ix "path:$RUNNER_TEMP/ix-config"
+          nix registry add wnix "path:$RUNNER_TEMP/wnix/nix"
+          cat overlay/src/bin/ancestral.json "$RUNNER_TEMP/wnix/nix/ancestral.json" "$RUNNER_TEMP/ix-config/ancestral.json"
+      - name: Build the real Nix config outputs and open the installed desktop
+        run: |
+          nix build .#ancestral --out-link "$RUNNER_TEMP/game"
+          nix build .#ancestral-tty --out-link "$RUNNER_TEMP/console"
+          "$RUNNER_TEMP/game/bin/ancestral" --version
+          "$RUNNER_TEMP/console/bin/ancestral-tty" --version
+          rev=$(jq -r .rev overlay/src/bin/ancestral.json)
+          curl -fsSL "https://raw.githubusercontent.com/new-human-shell/ancestral/$rev/desktop/electron/smoke.mjs" -o "$RUNNER_TEMP/smoke.mjs"
+          DISPLAY=:99 node "$RUNNER_TEMP/smoke.mjs" "$RUNNER_TEMP/game/bin/ancestral" --ozone-platform=headless --disable-gpu --no-sandbox
+      - name: Install and remove through the wnix profile manager
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/wnix"
+          python3 nix/test_packages.py
+          python3 - <<'PY'
+          from pathlib import Path
+          from importlib.machinery import SourceFileLoader
+          import os, subprocess
+          pkg = SourceFileLoader('pkg','nix/wnix-pkg').load_module()
+          state = Path(os.environ['RUNNER_TEMP'])/'wnix-state'
+          state.mkdir()
+          pkg.STATE, pkg.PROFILE = state, state/'profile'
+          for name in ['packages','defaults']:
+              (state/name).write_text('')
+          (state/'extras').write_text('ancestral\nancestral-tty\n')
+          for name in ['ancestral','ancestral-tty']:
+              pkg.main('add',name)
+              assert name in pkg.inventory(), name
+              subprocess.run([pkg.PROFILE/'bin'/name, '--version'],check=True)
+              pkg.main('remove',name)
+              assert name not in pkg.inventory(), name
+          PY
+      - name: Check an empty ix, a user install and the optional system declaration
+        if: always()
+        run: |
+          test "$(nix eval --json ix#system.paths --apply 'xs: map (x: x.name) xs')" = '[]'
+          nix profile add --profile "$RUNNER_TEMP/ix-profile" ix#ancestral
+          "$RUNNER_TEMP/ix-profile/bin/ancestral" --version
+          sed -i 's/^    # ancestral$/    ancestral/' "$RUNNER_TEMP/ix-config/configuration.nix"
+          nix build "path:$RUNNER_TEMP/ix-config#system" --out-link "$RUNNER_TEMP/ix-system"
+          "$RUNNER_TEMP/ix-system/bin/ancestral-tty" --version
